@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from depth.core.config import JWT_TTL_SECONDS, RECOVERY_TTL_SECONDS, Settings
 from depth.core.exceptions import (
     AuthenticationError, AuthInputError, AuthProviderUnavailableError,
-    EmailConfirmationRequired, RateLimitError,
+    EmailConfirmationRequired, ExistingAccountSignInError, RateLimitError,
 )
 from depth.integrations.supabase_auth import ProviderSession, ProviderTokens, SupabaseAuthProvider
 from depth.models.auth_session import AuthSession
@@ -67,7 +67,7 @@ class AuthService:
             return PendingLogin()
         except AuthenticationError:
             if existing is not None:
-                raise
+                raise ExistingAccountSignInError() from None
             if len(password.encode("utf-8")) > 72:
                 raise AuthInputError("New passwords must contain at most 72 UTF-8 bytes.") from None
             verifier = token_urlsafe(48)

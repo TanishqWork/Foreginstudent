@@ -44,10 +44,32 @@ def test_wrong_password_does_not_overwrite_provider_credentials(auth_context: Au
     })
     assert response.status_code == 401
     assert "set-cookie" not in response.headers
+    assert "try your existing password" in response.json()["detail"]
     assert auth_context.provider.users["student@example.com"][1] == TEST_PASSWORD
     assert auth_context.provider.signup_calls == 1
     with auth_context.session_factory() as session:
         assert session.scalar(select(func.count()).select_from(AuthSession)) == session_count
+
+
+def test_google_account_password_attempt_explains_existing_account(auth_context: AuthTestContext):
+    email = "google@example.com"
+    provider_user = auth_context.provider.register(email, password=None)
+    with auth_context.session_factory() as session:
+        session.add(User(email=email, supabase_user_id=provider_user.id))
+        session.commit()
+
+    response = auth_context.client.post("/api/auth/login", json={"email": email, "password": TEST_PASSWORD})
+
+    assert response.status_code == 401
+    detail = response.json()["detail"]
+    assert detail.startswith("This email already has an account.")
+    assert "Continue with Google" in detail
+    assert "Forgot your password" in detail
+    assert "enter a different email" in detail
+    assert email not in response.text and TEST_PASSWORD not in response.text
+    assert "set-cookie" not in response.headers
+    assert auth_context.provider.signup_calls == 0
+    assert auth_context.client.get("/api/auth/me").status_code == 401
 
 
 def test_password_whitespace_is_preserved(auth_context: AuthTestContext):

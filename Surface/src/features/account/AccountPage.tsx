@@ -29,6 +29,7 @@ export default function AccountPage() {
   const [status, setStatus] = useState(() => !searchParams.has('google') && !confirmationReturn && searchParams.get('password_reset') === 'complete'
     ? 'Your password has been changed. Sign in with your new password.' : '')
   const [error, setError] = useState(() => googleSignInErrorMessage(searchParams.get('google')))
+  const [signInError, setSignInError] = useState('')
   const [pending, setPending] = useState(false)
   const [password, setPassword] = useState('')
 
@@ -41,6 +42,7 @@ export default function AccountPage() {
     if (pending) return
     setPending(true)
     setError('')
+    setSignInError('')
     setConfirmationReturn(null)
     setStatus('Opening Google sign-in…')
     window.location.assign('/api/auth/google')
@@ -56,6 +58,7 @@ export default function AccountPage() {
     setPending(true)
     setStatus('')
     setError('')
+    setSignInError('')
     setConfirmationReturn(null)
     try {
       const outcome = await login(email, password)
@@ -67,7 +70,7 @@ export default function AccountPage() {
       }
       navigate(next, { replace: true })
     } catch (cause) {
-      setError(authErrorMessage(cause))
+      setSignInError(authErrorMessage(cause))
     } finally {
       setPending(false)
     }
@@ -172,6 +175,7 @@ export default function AccountPage() {
                     placeholder="you@example.com"
                     maxLength={254}
                     disabled={pending}
+                    onChange={() => setSignInError('')}
                     required
                     aria-describedby="account-login-status"
                   />
@@ -188,11 +192,15 @@ export default function AccountPage() {
                     disabled={pending}
                     required
                     value={password}
-                    onChange={(event) => setPassword(event.target.value)}
+                    onChange={(event) => {
+                      setPassword(event.target.value)
+                      setSignInError('')
+                    }}
                     aria-describedby="account-password-help account-password-rules account-login-status"
                   />
                   <p className="m-0 text-[.7rem] text-muted" id="account-password-help">Already have an account? Enter your existing password. New emails create an account, and the new password must meet every rule below. You may be asked to confirm your email.</p>
                   <PasswordChecklist id="account-password-rules" password={password} title="New account password rules" />
+                  {signInError && <p className="m-0 rounded-xl border border-red-700/20 bg-red-50 p-3.5 text-sm text-red-800" role="alert">{signInError}</p>}
                   <button className={`${ui.button} ${ui.primary} min-h-[52px] w-full cursor-pointer px-6 font-[750] tracking-[-.01em] disabled:cursor-wait disabled:opacity-60`} type="submit" disabled={pending}>{pending ? 'Signing in…' : 'Sign in or create account'}</button>
                   <Link className={`${ui.focus} mt-1 inline-flex min-h-11 items-center justify-center rounded-md text-sm font-semibold text-accent underline underline-offset-4`} to="/forgot-password">Forgot your password?</Link>
                 </form>

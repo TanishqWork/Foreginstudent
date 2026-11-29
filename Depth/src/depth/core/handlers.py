@@ -7,7 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from depth.core.exceptions import (
     AssessmentError, AuthenticationError, AuthInputError, AuthProviderUnavailableError,
-    LLMError, PaymentError, RateLimitError,
+    ExistingAccountSignInError, LLMError, PaymentError, RateLimitError,
 )
 
 logger = logging.getLogger(__name__)
@@ -57,6 +57,14 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AuthenticationError)
     async def authentication_error(request: Request, error: AuthenticationError):
         return JSONResponse(status_code=401, content={"detail": "Invalid email, password, or session."})
+
+    @app.exception_handler(ExistingAccountSignInError)
+    async def existing_account_sign_in_error(request: Request, error: ExistingAccountSignInError):
+        return JSONResponse(status_code=401, content={"detail": (
+            "This email already has an account. Choose Continue with Google if you signed up with Google, "
+            "or try your existing password. Use Forgot your password to reset it. "
+            "To create a separate account, enter a different email."
+        )})
 
     @app.exception_handler(RateLimitError)
     async def rate_limit_error(request: Request, error: RateLimitError):

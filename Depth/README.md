@@ -90,10 +90,12 @@ response is not an authenticated session.
 ## Authentication behavior
 
 Emails are trimmed and lowercased, with unique and normalization constraints enforced
-by PostgreSQL. A new email signs up through Supabase Auth; an existing account must
-authenticate with its existing password. A provider identity is linked explicitly
-to the stable application user ID. An unverified email alone never authorizes
-claiming an existing application record.
+by PostgreSQL. A new email signs up through Supabase Auth. For an existing
+application account, a rejected password sign-in returns HTTP 401 with guidance to
+use the original sign-in method, reset the password, or use another address for
+signup. A provider identity is linked explicitly to the stable application user
+ID. An unverified email alone never authorizes claiming an existing application
+record.
 
 Google sign-in starts at `/api/auth/google` and returns through the fixed
 `/api/auth/google/callback` endpoint. The backend stores a separate 10-minute

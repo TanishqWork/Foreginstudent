@@ -2,6 +2,10 @@ class AuthenticationError(Exception):
     """The supplied credentials or session cannot authenticate a user."""
 
 
+class ExistingAccountSignInError(AuthenticationError):
+    """Password sign-in failed for an existing application account."""
+
+
 class AuthIdentityConflictError(AuthenticationError):
     """A provider identity cannot claim an existing application account."""
 
