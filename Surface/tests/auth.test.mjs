@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { AuthError, authRequest, checkPasswordRecovery, requestPasswordReset, resetPassword } from '../src/features/account/auth.ts'
-import { passwordResetError } from '../src/features/account/password-validation.ts'
+import { passwordRequirements, passwordResetError } from '../src/features/account/password-validation.ts'
 
 test('recovery request normalizes email and uses only the backend cookie API', async (t) => {
   const calls = []
@@ -135,4 +135,13 @@ test('recovery validation requires matching values and preserves meaningful whit
   assert.match(passwordResetError('New password!9', 'Different password!9'), /do not match/)
   assert.equal(passwordResetError(' Space matters!9 ', ' Space matters!9 '), null)
   assert.match(passwordResetError(' Space matters!9 ', 'Space matters!9'), /do not match/)
+})
+
+test('live password checklist reports each requirement independently', () => {
+  const status = (password) => Object.fromEntries(passwordRequirements(password).map((rule) => [rule.id, rule.met]))
+  assert.deepEqual(status(''), { length: false, lowercase: false, uppercase: false, number: false, symbol: false })
+  assert.deepEqual(status('abc'), { length: false, lowercase: true, uppercase: false, number: false, symbol: false })
+  assert.deepEqual(status('Abcdefg1'), { length: true, lowercase: true, uppercase: true, number: true, symbol: false })
+  assert.deepEqual(status('Abcdefg1!'), { length: true, lowercase: true, uppercase: true, number: true, symbol: true })
+  assert.equal(status('Abcdefg1 😀').symbol, false)
 })

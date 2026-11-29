@@ -6,6 +6,7 @@ import SiteFooter from '../landing-page/components/SiteFooter'
 import { ui } from '../landing-page/ui'
 import { authErrorMessage, googleSignInErrorMessage } from './auth'
 import { useAuth } from './auth-context'
+import PasswordChecklist from './PasswordChecklist'
 
 const inputClasses = `${ui.focus} min-h-12 w-full rounded-[10px] border border-[rgba(11,32,52,.16)] bg-white px-[15px] py-3.5 text-[.76rem] leading-[1.65] text-navy placeholder:text-muted max-[850px]:text-base`
 const labelClasses = 'text-[.68rem] font-bold leading-[1.65] text-navy'
@@ -23,6 +24,7 @@ export default function AccountPage() {
   const [error, setError] = useState(() => googleSignInErrorMessage(searchParams.get('google')) || (searchParams.get('confirmation') === 'invalid'
     ? 'This confirmation link is no longer available. It may have expired or been opened in a different browser. Use Forgot your password to recover access.' : ''))
   const [pending, setPending] = useState(false)
+  const [password, setPassword] = useState('')
 
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true })
@@ -49,6 +51,7 @@ export default function AccountPage() {
     try {
       const outcome = await login(email, password)
       form.reset()
+      setPassword('')
       if (outcome === 'confirmation_required') {
         setStatus('Check your email to finish creating your account, then return here to sign in.')
         return
@@ -167,9 +170,12 @@ export default function AccountPage() {
                     maxLength={128}
                     disabled={pending}
                     required
-                    aria-describedby="account-password-help account-login-status"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    aria-describedby="account-password-help account-password-rules account-login-status"
                   />
-                  <p className="m-0 text-[.7rem] text-muted" id="account-password-help">Use at least 8 characters. New emails create an account; you may be asked to confirm your email.</p>
+                  <p className="m-0 text-[.7rem] text-muted" id="account-password-help">Already have an account? Enter your existing password. New emails create an account, and the new password must meet every rule below. You may be asked to confirm your email.</p>
+                  <PasswordChecklist id="account-password-rules" password={password} title="New account password rules" />
                   <button className={`${ui.button} ${ui.primary} min-h-[52px] w-full cursor-pointer px-6 font-[750] tracking-[-.01em] disabled:cursor-wait disabled:opacity-60`} type="submit" disabled={pending}>{pending ? 'Signing in…' : 'Sign in or create account'}</button>
                   <Link className={`${ui.focus} mt-1 inline-flex min-h-11 items-center justify-center rounded-md text-sm font-semibold text-accent underline underline-offset-4`} to="/forgot-password">Forgot your password?</Link>
                 </form>

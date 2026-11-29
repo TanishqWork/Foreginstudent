@@ -7,6 +7,7 @@ import { ui } from '../landing-page/ui'
 import { AuthError, authErrorMessage, checkPasswordRecovery, requestPasswordReset, resetPassword } from './auth'
 import { useAuth } from './auth-context'
 import { passwordResetError } from './password-validation'
+import PasswordChecklist from './PasswordChecklist'
 
 const inputClasses = `${ui.focus} min-h-12 w-full rounded-[10px] border border-navy/15 bg-white px-[15px] py-3.5 text-base text-navy placeholder:text-muted`
 const labelClasses = 'text-sm font-bold text-navy'
@@ -97,6 +98,8 @@ export function ResetPasswordPage() {
   const [retry, setRetry] = useState(0)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
   const recoveryState = invalidLink ? 'expired' : state
 
   useEffect(() => {
@@ -119,9 +122,6 @@ export function ResetPasswordPage() {
     event.preventDefault()
     if (pending || recoveryState !== 'ready') return
     const form = event.currentTarget
-    const values = new FormData(form)
-    const password = String(values.get('password') ?? '')
-    const confirmation = String(values.get('password_confirmation') ?? '')
     const invalidPassword = passwordResetError(password, confirmation)
     if (invalidPassword) {
       setError(invalidPassword)
@@ -132,6 +132,8 @@ export function ResetPasswordPage() {
     try {
       await resetPassword(password, confirmation)
       form.reset()
+      setPassword('')
+      setConfirmation('')
       clearSession()
       navigate('/account?password_reset=complete', { replace: true })
     } catch (cause) {
@@ -160,10 +162,10 @@ export function ResetPasswordPage() {
       {recoveryState === 'ready' && (
         <form className="grid gap-3" onSubmit={(event) => void handleSubmit(event)} aria-busy={pending}>
           <label className={labelClasses} htmlFor="new-password">New password</label>
-          <input className={inputClasses} id="new-password" name="password" type="password" autoComplete="new-password" minLength={8} maxLength={72} disabled={pending} aria-describedby="password-help password-reset-error" required />
-          <p className="m-0 text-sm text-muted" id="password-help">Use at least 8 characters, including uppercase and lowercase letters, a number, and a symbol.</p>
+          <input className={inputClasses} id="new-password" name="password" type="password" autoComplete="new-password" minLength={8} maxLength={72} disabled={pending} value={password} onChange={(event) => setPassword(event.target.value)} aria-describedby="password-rules password-reset-error" required />
           <label className={`${labelClasses} mt-2`} htmlFor="confirm-password">Confirm new password</label>
-          <input className={inputClasses} id="confirm-password" name="password_confirmation" type="password" autoComplete="new-password" minLength={8} maxLength={72} disabled={pending} aria-describedby="password-reset-error" required />
+          <input className={inputClasses} id="confirm-password" name="password_confirmation" type="password" autoComplete="new-password" minLength={8} maxLength={72} disabled={pending} value={confirmation} onChange={(event) => setConfirmation(event.target.value)} aria-describedby="password-rules password-reset-error" required />
+          <PasswordChecklist id="password-rules" password={password} confirmation={confirmation} title="Your new password needs" />
           <button className={`${buttonClasses} mt-2`} type="submit" disabled={pending}>{pending ? 'Saving password…' : 'Save new password'}</button>
           <p className="m-0 min-h-6 text-sm text-red-700" id="password-reset-error" role="alert">{error}</p>
         </form>
