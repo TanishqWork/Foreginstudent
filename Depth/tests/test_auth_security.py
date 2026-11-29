@@ -232,14 +232,36 @@ def test_signup_confirmation_exchanges_code_on_backend_and_keeps_tokens_out_of_u
     response = context.client.post("/api/auth/login", json={"email": "student@example.com", "password": PASSWORD})
     assert response.json()["status"] == "confirmation_required"
     assert context.client.cookies.get(SESSION_COOKIE) is None
-    assert context.client.cookies.get(SIGNUP_PKCE_COOKIE)
+    verifier = context.client.cookies.get(SIGNUP_PKCE_COOKIE)
+    assert verifier
+    invalid = context.client.get("/api/auth/confirmation/callback", params={"error": "access_denied"}, follow_redirects=False)
+    assert invalid.headers["location"].endswith("/account?confirmation=invalid")
+    assert context.client.cookies.get(SIGNUP_PKCE_COOKIE) == verifier
     code = context.provider.confirmation_code("student@example.com")
     context.client.cookies.set(RECOVERY_COOKIE, "stale-recovery-context", domain="testserver.local", path="/api")
     callback = context.client.get("/api/auth/confirmation/callback", params={"code": code}, follow_redirects=False)
     assert callback.headers["location"] == "http://localhost:5173/dashboard"
     assert "#" not in callback.headers["location"]
+    assert context.client.cookies.get(SIGNUP_PKCE_COOKIE) is None
     assert context.client.cookies.get(RECOVERY_COOKIE) is None
     assert any("depth_recovery=" in item and "Max-Age=0" in item for item in callback.headers.get_list("set-cookie"))
+    assert context.client.get("/api/auth/me").status_code == 200
+
+
+def test_signup_confirmation_without_verifier_requires_password_signin(context):
+    context.provider.confirm_new = True
+    email = "student@example.com"
+    context.client.post("/api/auth/login", json={"email": email, "password": PASSWORD})
+    code = context.provider.confirmation_code(email)
+    context.client.cookies.delete(SIGNUP_PKCE_COOKIE)
+
+    response = context.client.get("/api/auth/confirmation/callback", params={"code": code}, follow_redirects=False)
+
+    assert response.status_code == 303
+    assert response.headers["location"].endswith("/account?confirmation=sign_in")
+    assert "set-cookie" not in response.headers
+    assert context.client.get("/api/auth/me").status_code == 401
+    login(context)
     assert context.client.get("/api/auth/me").status_code == 200
 
 

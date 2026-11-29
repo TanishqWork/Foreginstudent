@@ -3,7 +3,7 @@ import type { MouseEvent, ReactNode } from 'react'
 
 interface DialogProps {
   title: string
-  eyebrow: string
+  eyebrow?: string
   size?: 'default' | 'wide' | 'checkout'
   children: ReactNode
   onDismiss: () => void
@@ -72,7 +72,7 @@ export function Dialog({
       >
         ×
       </button>
-      <p className="mb-4 pr-8 text-[0.68rem] font-bold tracking-[0.17em] text-accent-dark uppercase">{eyebrow}</p>
+      {eyebrow && <p className="mb-4 pr-8 text-[0.68rem] font-bold tracking-[0.17em] text-accent-dark uppercase">{eyebrow}</p>}
       <h2 id={titleId} className="mb-6 pr-4 font-display text-3xl leading-tight font-normal tracking-[-0.035em] text-ink sm:text-4xl">{title}</h2>
       {children}
     </dialog>

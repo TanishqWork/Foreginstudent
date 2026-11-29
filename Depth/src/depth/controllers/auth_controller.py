@@ -191,17 +191,22 @@ def reset_password(body: ResetPasswordRequest, request: Request, response: Respo
 def confirmation_callback(request: Request, service: AuthService) -> RedirectResponse:
     query = dict(request.query_params)
     request.scope["query_string"] = b""
+    code = query.get("code")
+    verifier = request.cookies.get(SIGNUP_PKCE_COOKIE)
     result = None
-    try:
-        if query.get("error"):
-            raise AuthenticationError()
-        result = service.finish_confirmation(query.get("code"), request.cookies.get(SIGNUP_PKCE_COOKIE))
-    except (AuthenticationError, AuthProviderUnavailableError, RateLimitError):
-        pass
-    destination = service.settings.frontend_url + ("/dashboard" if result else "/account?confirmation=invalid")
+    outcome = "invalid"
+    if code and not query.get("error"):
+        if verifier:
+            try:
+                result = service.finish_confirmation(code, verifier)
+            except (AuthenticationError, AuthProviderUnavailableError, RateLimitError):
+                pass
+        else:
+            outcome = "sign_in"
+    destination = service.settings.frontend_url + ("/dashboard" if result else f"/account?confirmation={outcome}")
     response = RedirectResponse(destination, status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
-    _clear_cookie(response, SIGNUP_PKCE_COOKIE, service, path="/api/auth/confirmation/callback")
     if result:
+        _clear_cookie(response, SIGNUP_PKCE_COOKIE, service, path="/api/auth/confirmation/callback")
         _clear_cookie(response, RECOVERY_COOKIE, service)
         _set_tokens(response, result.tokens, result.session, service)
         remaining = max(0, ceil((result.session.expires_at - datetime.now(timezone.utc)).total_seconds()))

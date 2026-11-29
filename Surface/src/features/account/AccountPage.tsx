@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Dialog } from '../landing-page/components/Dialog'
 import SiteHeader from '../landing-page/components/SiteHeader'
 import SiteFooter from '../landing-page/components/SiteFooter'
 import { ui } from '../landing-page/ui'
@@ -19,21 +20,28 @@ export default function AccountPage() {
   const next = requestedNext?.startsWith('/dashboard') && !requestedNext.startsWith('//') ? requestedNext : '/dashboard'
   const { session, loading, error: sessionError, refresh, login, logout } = useAuth()
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const [status, setStatus] = useState(() => !searchParams.has('google') && searchParams.get('confirmation') !== 'invalid' && searchParams.get('password_reset') === 'complete'
+  const confirmationRef = useRef<HTMLDivElement>(null)
+  const [confirmationReturn, setConfirmationReturn] = useState(() => {
+    const outcome = searchParams.get('confirmation')
+    return !searchParams.has('google') && (outcome === 'sign_in' || outcome === 'invalid') ? outcome : null
+  })
+  const [confirmationEmail, setConfirmationEmail] = useState('')
+  const [status, setStatus] = useState(() => !searchParams.has('google') && !confirmationReturn && searchParams.get('password_reset') === 'complete'
     ? 'Your password has been changed. Sign in with your new password.' : '')
-  const [error, setError] = useState(() => googleSignInErrorMessage(searchParams.get('google')) || (searchParams.get('confirmation') === 'invalid'
-    ? 'This confirmation link is no longer available. It may have expired or been opened in a different browser. Use Forgot your password to recover access.' : ''))
+  const [error, setError] = useState(() => googleSignInErrorMessage(searchParams.get('google')))
   const [pending, setPending] = useState(false)
   const [password, setPassword] = useState('')
 
   useEffect(() => {
-    headingRef.current?.focus({ preventScroll: true })
+    if (confirmationRef.current) confirmationRef.current.focus()
+    else headingRef.current?.focus({ preventScroll: true })
   }, [key])
 
   function handleGoogleSignIn() {
     if (pending) return
     setPending(true)
     setError('')
+    setConfirmationReturn(null)
     setStatus('Opening Google sign-in…')
     window.location.assign('/api/auth/google')
   }
@@ -48,12 +56,13 @@ export default function AccountPage() {
     setPending(true)
     setStatus('')
     setError('')
+    setConfirmationReturn(null)
     try {
       const outcome = await login(email, password)
       form.reset()
       setPassword('')
       if (outcome === 'confirmation_required') {
-        setStatus('Check your email to finish creating your account, then return here to sign in.')
+        setConfirmationEmail(email.toLowerCase())
         return
       }
       navigate(next, { replace: true })
@@ -125,6 +134,14 @@ export default function AccountPage() {
               <p className="mb-4 text-base leading-[1.7] text-muted">{session ? 'Your account is ready. You can sign out at any time.' : 'Use the same email for your assessments and review orders.'}</p>
             </div>
             <div className="grid content-center gap-3" aria-busy={pending || loading}>
+              {confirmationReturn && (
+                <div className={`${ui.focus} rounded-xl border border-accent/20 bg-accent/5 p-4 text-sm text-navy`} ref={confirmationRef} role="status" tabIndex={-1}>
+                  <p className="m-0 font-bold">{confirmationReturn === 'sign_in' ? 'Sign in to continue' : 'This confirmation link couldn’t sign you in'}</p>
+                  <p className="mt-1 mb-0 text-slate">{confirmationReturn === 'sign_in'
+                    ? 'This browser couldn’t sign you in from the confirmation link. Enter your email and password below.'
+                    : 'If you’ve already confirmed your email, sign in below. If you need a new link, choose Forgot your password.'}</p>
+                </div>
+              )}
               {loading ? (
                 <p className="text-base text-muted" role="status">Checking your session…</p>
               ) : session ? (
@@ -189,6 +206,13 @@ export default function AccountPage() {
         </div>
       </main>
       <SiteFooter />
+      {confirmationEmail && (
+        <Dialog title="Check your email" onDismiss={() => setConfirmationEmail('')}>
+          <p className="mt-0 mb-4">Look for a Statement Studio confirmation email at <strong className="text-navy wrap-anywhere">{confirmationEmail}</strong>. Check your spam folder if you don’t see it.</p>
+          <p className="mt-0 mb-6">Open the confirmation link in this same browser. If the page asks you to sign in, use the email and password you entered.</p>
+          <button className={`${ui.button} ${ui.primary} min-h-11 cursor-pointer px-5`} type="button" onClick={() => setConfirmationEmail('')}>Back to sign-in</button>
+        </Dialog>
+      )}
     </div>
   )
 }

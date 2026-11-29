@@ -144,9 +144,13 @@ keys are only for backend administrative work, including legacy-user import.
 Signup email confirmation uses `/api/auth/confirmation/callback`. Its PKCE verifier
 is stored in a separate HttpOnly `depth_signup_verifier` cookie, scoped to that
 callback, and is independent of the recovery verifier. Open the confirmation link
-in the same browser that submitted signup. A valid code creates the authenticated
-cookie session and redirects to the dashboard; invalid or missing browser state
-returns to the account page without a session.
+in the same browser that submitted signup. A valid code and matching verifier
+create the authenticated cookie session and redirect to the dashboard. If Supabase
+redirects with a code and the signup verifier is missing, the callback redirects to
+`/account?confirmation=sign_in` so the user can sign in with their password after
+email verification. Unusable links return to `/account?confirmation=invalid`.
+The verifier cookie stays available for a valid link until a successful exchange
+or expiry.
 
 ## Forgot and reset password
 

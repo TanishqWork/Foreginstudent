@@ -102,6 +102,8 @@ class FakeAuthProvider:
         return code
 
     def confirmation_code(self, email):
+        user, password = self.users[email]
+        self.users[email] = (ProviderUser(user.id, user.email, user.created_at, True), password)
         code = token_urlsafe(24)
         self.confirmations[code] = (email, self.signup_challenges[email])
         return code
