@@ -38,7 +38,16 @@ class Settings(BaseSettings):
     stripe_secret_key: SecretStr | None = Field(default=None, repr=False)
     stripe_complete_report_price_id: str | None = None
     stripe_cycle_price_id: str | None = None
+    stripe_human_review_price_id: str | None = None
     stripe_webhook_secret: SecretStr | None = Field(default=None, repr=False)
+    # Outgoing email (Hostinger: smtp.hostinger.com:465). Port 465 uses implicit TLS; other ports use STARTTLS.
+    smtp_host: str | None = None
+    smtp_port: int = Field(default=465, gt=0, lt=65536)
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = Field(default=None, repr=False)
+    smtp_from: str | None = None
+    smtp_from_name: str | None = None
+    owner_email: str | None = None
     free_assessment_max_output_tokens: int = Field(default=16384, gt=0)
     free_assessment_model: str = Field(default="gpt-5", min_length=1)
     # "minimal" is the lowest effort gpt-5 accepts; gpt-5.1 also accepts "none".
@@ -65,6 +74,54 @@ class Settings(BaseSettings):
         ):
             raise ValueError("URL must be an http(s) origin without a path")
         return value.rstrip("/")
+
+    @field_validator(
+        "stripe_human_review_price_id", "smtp_host", "smtp_username", "smtp_from", "smtp_from_name", "owner_email",
+        mode="before",
+    )
+    @classmethod
+    def blank_as_unset(cls, value: object) -> object:
+        # A blank `SMTP_HOST=` line in .env means "not configured".
+        if isinstance(value, str):
+            return value.strip() or None
+        return value
+
+    @field_validator("smtp_port", mode="before")
+    @classmethod
+    def blank_port_as_default(cls, value: object) -> object:
+        return 465 if isinstance(value, str) and not value.strip() else value
+
+    @field_validator("smtp_password", mode="before")
+    @classmethod
+    def blank_password_as_unset(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value else value
+
+    @field_validator("smtp_host")
+    @classmethod
+    def validate_smtp_host(cls, value: str | None) -> str | None:
+        if value is not None and not all(part and part.replace("-", "").isalnum() for part in value.split(".")):
+            raise ValueError("SMTP_HOST must be a host name such as smtp.hostinger.com")
+        return value
+
+    @field_validator("smtp_username", "smtp_from", "owner_email")
+    @classmethod
+    def validate_email_address(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        local, at, domain = value.partition("@")
+        if (
+            not at or not local or "@" in domain or "." not in domain.strip(".")
+            or any(c.isspace() or c in "<>,;:\"()[]\\" for c in value)
+        ):
+            raise ValueError("Must be a plain email address such as reviews@example.com")
+        return value
+
+    @field_validator("smtp_from_name")
+    @classmethod
+    def validate_display_name(cls, value: str | None) -> str | None:
+        if value is not None and (len(value) > 80 or any(c in "\r\n<>\"" for c in value)):
+            raise ValueError("SMTP_FROM_NAME must be a short name without quotes or angle brackets")
+        return value
 
     @field_validator("database_url")
     @classmethod

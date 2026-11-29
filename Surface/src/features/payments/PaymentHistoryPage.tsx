@@ -16,6 +16,7 @@ function formatMoney(item: PaymentHistoryItem): string {
 
 function productLabel(value: string): string {
   if (value === 'application_cycle') return 'Application Cycle Access'
+  if (value === 'human_review') return 'Human review'
   return value === 'complete_report' ? 'Complete report' : value.replace(/_/g, ' ')
 }
 

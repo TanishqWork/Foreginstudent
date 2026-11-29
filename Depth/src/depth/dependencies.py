@@ -7,10 +7,12 @@ from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
 from depth.database.session import get_db
+from depth.integrations.email import SmtpMailer
 from depth.integrations.supabase_auth import SupabaseAuthProvider
 from depth.repositories.assessments import AssessmentRepository
 from depth.repositories.complete_reports import CompleteReportRepository
 from depth.repositories.health import HealthRepository
+from depth.repositories.human_reviews import HumanReviewRepository
 from depth.repositories.payments import PaymentRepository
 from depth.repositories.rate_limits import RateLimitRepository
 from depth.repositories.sessions import SessionRepository
@@ -20,6 +22,7 @@ from depth.services.auth_service import AuthService
 from depth.services.complete_report_record_service import CompleteReportRecordService
 from depth.services.health_service import HealthService
 from depth.services.history_service import HistoryService
+from depth.services.human_review_service import HumanReviewService
 from depth.services.payment_history_service import PaymentHistoryService
 from depth.services.rate_limit_service import RateLimitService
 
@@ -69,6 +72,12 @@ def get_history_service(db: Db) -> HistoryService:
 
 def get_payment_history_service(db: Db) -> PaymentHistoryService:
     return PaymentHistoryService(PaymentRepository(db))
+
+
+def get_human_review_service(request: Request, db: Db) -> HumanReviewService:
+    mailer = getattr(request.app.state, "mailer", None) or SmtpMailer(request.app.state.settings)
+    settings = request.app.state.settings
+    return HumanReviewService(db, HumanReviewRepository(db), mailer, frontend_url=settings.frontend_url)
 
 
 def get_complete_report_record_factory(request: Request):

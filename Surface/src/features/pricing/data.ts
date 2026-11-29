@@ -39,7 +39,7 @@ export const pricingPlans = [
       'One revision check after your first report',
       'Reopen both reports from any device',
     ],
-    action: 'Unlock report + revision check',
+    action: 'Unlock complete report',
   },
   {
     id: 'cycle',
@@ -97,17 +97,6 @@ export const checkoutPlans = {
       'Sentence-level diagnosis and revision direction',
       'Prompt, evidence, paragraph, and voice analysis',
       'One revised-draft reassessment after your first report',
-    ],
-  },
-  expert: {
-    title: 'Application cycle + human review',
-    price: '$249',
-    description: 'Combine the full Statement Studio system with one detailed strategic and line-level human review.',
-    includes: [
-      'Everything in application cycle access',
-      'One detailed human review',
-      'Strategic positioning and evidence strengthening',
-      'Line-level recommendations and final quality control',
     ],
   },
 } as const

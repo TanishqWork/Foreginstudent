@@ -6,11 +6,16 @@ from depth.core.config import Settings
 from depth.core.exceptions import AssessmentError, PaymentError
 from depth.integrations.stripe_checkout import StripeCheckoutClient, verify_webhook
 from depth.repositories.complete_reports import COMPLETE_REPORT_PRICE_CENTS, CYCLE_PRODUCT
+from depth.repositories.human_reviews import HUMAN_REVIEW_PRODUCT
+from depth.schemas.human_review import HumanReviewCheckoutRequest, HumanReviewListResponse
 from depth.schemas.payments import CheckoutSessionResponse, CycleAccessResponse, WebhookResponse
 from depth.services.complete_report_record_service import CompleteReportRecordService
 from depth.services.complete_report_service import COMPLETE_REPORT_STALE_SECONDS
+from depth.services.human_review_service import HUMAN_REVIEW_PRICE_CENTS, HumanReviewService
 
 CYCLE_PRICE_CENTS = 9900
+CYCLE_SUBMIT_MESSAGE = "This test payment activates 12 months of Application Cycle Access."
+HUMAN_REVIEW_SUBMIT_MESSAGE = "This payment confirms one Statement Studio human review. We will email you the next steps."
 
 
 def _stripe_settings(settings: Settings) -> tuple[str, str, str]:
@@ -79,7 +84,7 @@ def create_cycle_checkout(
     purchase_id = uuid5(NAMESPACE_URL, f"{CYCLE_PRODUCT}/{owner_id}/{request_id}")
     return CheckoutSessionResponse(url=(stripe or StripeCheckoutClient(secret)).create_checkout_session(
         price_id=price_id, user_id=str(owner_id), customer_email=owner_email,
-        product=CYCLE_PRODUCT, purchase_id=str(purchase_id),
+        product=CYCLE_PRODUCT, purchase_id=str(purchase_id), submit_message=CYCLE_SUBMIT_MESSAGE,
         success_url=f"{settings.frontend_url}/dashboard/payments?cycle=success",
         cancel_url=f"{settings.frontend_url}/dashboard/payments?cycle=cancelled",
     ))
@@ -130,9 +135,82 @@ def _fulfill_cycle(
     reports.record_cycle_payment(purchase_id, owner_id, session_id, expected_amount, paid_at, refunded=charge.get("refunded") is True)
 
 
+def _human_review_price(settings: Settings) -> str:
+    price_id = settings.stripe_human_review_price_id or ""
+    if not price_id.startswith("price_"):
+        raise PaymentError("not_configured")
+    return price_id
+
+
+def human_review_history(owner_id: UUID, reviews: HumanReviewService, settings: Settings) -> HumanReviewListResponse:
+    """The student's own orders, plus the checkout price when checkout is available."""
+    try:
+        _stripe_settings(settings)
+        _human_review_price(settings)
+        price_cents = HUMAN_REVIEW_PRICE_CENTS
+    except PaymentError:
+        price_cents = None
+    return HumanReviewListResponse(price_cents=price_cents, items=reviews.list(owner_id))
+
+
+def create_human_review_checkout(
+    body: HumanReviewCheckoutRequest, owner_id: UUID, owner_email: str | None,
+    reviews: HumanReviewService, settings: Settings, stripe: StripeCheckoutClient | None = None,
+) -> CheckoutSessionResponse:
+    """Save the details as an unpaid order, then open Stripe Checkout for it. Details never go to Stripe."""
+    secret, _, _ = _stripe_settings(settings)
+    price_id = _human_review_price(settings)
+    if not owner_email:
+        raise PaymentError("not_configured")
+    order_id = reviews.save_details(body.request_id, owner_id, owner_email, body.details)
+    return CheckoutSessionResponse(url=(stripe or StripeCheckoutClient(secret)).create_checkout_session(
+        price_id=price_id, user_id=str(owner_id), customer_email=owner_email,
+        product=HUMAN_REVIEW_PRODUCT, purchase_id=str(order_id), submit_message=HUMAN_REVIEW_SUBMIT_MESSAGE,
+        success_url=f"{settings.frontend_url}/dashboard/human-review?review=success",
+        cancel_url=f"{settings.frontend_url}/dashboard/human-review?review=cancelled",
+    ))
+
+
+def _fulfill_human_review(
+    event: dict, session: dict, metadata: dict,
+    reviews: HumanReviewService, settings: Settings, stripe: StripeCheckoutClient,
+) -> None:
+    if session.get("payment_status") != "paid":
+        return
+    session_id = session.get("id")
+    timestamp = event.get("created")
+    if not isinstance(session_id, str) or type(timestamp) is not int or timestamp <= 0:
+        raise PaymentError("invalid_webhook")
+    try:
+        paid_at = datetime.fromtimestamp(timestamp, timezone.utc)
+    except (ValueError, OverflowError, OSError):
+        raise PaymentError("invalid_webhook") from None
+    order_id, owner_id = _cycle_ids(metadata)
+    price_id = _human_review_price(settings)
+    # Trust only what Stripe returns for this session, never the event body alone.
+    verified = stripe.get_checkout_session(session_id)
+    line_items = verified.get("line_items") or {}
+    items = line_items.get("data") or []
+    line = items[0] if len(items) == 1 else {}
+    if (
+        (line.get("price") or {}).get("id") != price_id or verified.get("id") != session_id
+        or verified.get("livemode") is not False or verified.get("mode") != "payment"
+        or verified.get("payment_status") != "paid" or verified.get("amount_total") != HUMAN_REVIEW_PRICE_CENTS
+        or verified.get("currency") != "usd" or verified.get("metadata") != metadata
+        or verified.get("client_reference_id") != f"{owner_id}:{order_id}"
+        or line.get("quantity") != 1 or line_items.get("has_more")
+    ):
+        raise PaymentError("invalid_webhook")
+    charge = (verified.get("payment_intent") or {}).get("latest_charge") or {}
+    reviews.record_payment(
+        order_id, owner_id, session_id, HUMAN_REVIEW_PRICE_CENTS, paid_at, refunded=charge.get("refunded") is True,
+    )
+    reviews.send_notifications(order_id, owner_id)
+
+
 def fulfill_stripe_webhook(
     payload: bytes, signature: str | None, reports: CompleteReportRecordService, settings: Settings,
-    stripe: StripeCheckoutClient | None = None,
+    stripe: StripeCheckoutClient | None = None, reviews: HumanReviewService | None = None,
 ) -> WebhookResponse:
     secret, _, webhook_secret = _stripe_settings(settings)
     event = verify_webhook(payload, signature, webhook_secret)
@@ -145,12 +223,21 @@ def fulfill_stripe_webhook(
             metadata = session.get("metadata")
             if isinstance(metadata, dict) and metadata.get("product") == CYCLE_PRODUCT:
                 reports.refund_cycle_payment(*_cycle_ids(metadata))
+            elif isinstance(metadata, dict) and metadata.get("product") == HUMAN_REVIEW_PRODUCT:
+                if reviews is None:
+                    raise PaymentError("not_configured")
+                reviews.record_refund(*_cycle_ids(metadata))
         return WebhookResponse()
     if not isinstance(session, dict) or session.get("object") != "checkout.session":
         raise PaymentError("invalid_webhook")
     metadata = session.get("metadata")
     if isinstance(metadata, dict) and metadata.get("product") == CYCLE_PRODUCT:
         _fulfill_cycle(event, session, metadata, reports, settings, stripe or StripeCheckoutClient(secret))
+        return WebhookResponse()
+    if isinstance(metadata, dict) and metadata.get("product") == HUMAN_REVIEW_PRODUCT:
+        if reviews is None:
+            raise PaymentError("not_configured")
+        _fulfill_human_review(event, session, metadata, reviews, settings, stripe or StripeCheckoutClient(secret))
         return WebhookResponse()
     if not isinstance(metadata, dict) or metadata.get("product") != "complete_report":
         return WebhookResponse()

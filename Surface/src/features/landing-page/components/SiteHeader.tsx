@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router'
 import { brandLogoPath } from '../../../brand'
+import BrandWordmark from '../../shared/BrandWordmark'
 import { useAuth } from '../../account/auth-context'
 
 const navigationItems = [
@@ -101,7 +102,7 @@ export default function SiteHeader() {
             height="40"
           />
           <span className="flex flex-col leading-[1.05]">
-            <span className="whitespace-nowrap text-[.98rem] font-extrabold tracking-[-.03em] text-ink lowercase max-[359px]:text-[.9rem]">statement <span className="font-medium">studio</span></span>
+            <BrandWordmark className="text-[.98rem] text-ink max-[359px]:text-[.9rem]" />
             <span className="mt-1 hidden text-[.65rem] font-bold tracking-[.17em] text-slate uppercase min-[761px]:block">Admissions intelligence</span>
           </span>
         </Link>
@@ -116,7 +117,6 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center justify-end gap-3">
-          <span className="hidden rounded-full border border-positive/25 bg-positive/6 px-2.5 py-[7px] text-[.65rem] font-bold tracking-[.17em] whitespace-nowrap text-positive uppercase min-[1280px]:inline-flex">Private first read</span>
           <Link
             className={`hidden min-h-11 items-center justify-center rounded-control bg-accent px-[18px] text-[.9rem] font-bold tracking-[-.01em] whitespace-nowrap text-white no-underline shadow-action transition duration-200 hover:-translate-y-0.5 hover:bg-accent-dark hover:shadow-action-hover motion-reduce:transform-none motion-reduce:transition-none min-[761px]:inline-flex ${focusClasses}`}
             to="/assessment"

@@ -85,6 +85,7 @@ export default function PricingCheckoutDialog() {
   const planId = searchParams.get('plan')
   if (searchParams.get('panel') !== 'checkout' || !planId) return null
   if (planId === 'cycle') return <Navigate to="/dashboard/payments" replace/>
+  if (planId === 'expert') return <Navigate to="/dashboard/human-review?review=start" replace/>
   if (!Object.hasOwn(checkoutPlans, planId)) return null
 
   function dismiss() {

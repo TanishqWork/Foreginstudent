@@ -20,7 +20,7 @@ class StripeCheckoutClient:
     def create_checkout_session(
         self, *, price_id: str, success_url: str, cancel_url: str,
         user_id: str, customer_email: str | None, assessment_id: str | None = None,
-        product: str = "complete_report", purchase_id: str | None = None,
+        product: str = "complete_report", purchase_id: str | None = None, submit_message: str | None = None,
     ) -> str:
         data: dict[str, str] = {
             "mode": "payment",
@@ -37,7 +37,8 @@ class StripeCheckoutClient:
         headers = {}
         if purchase_id is not None:
             data["adaptive_pricing[enabled]"] = "false"
-            data["custom_text[submit][message]"] = "This test payment activates 12 months of Application Cycle Access."
+            if submit_message:
+                data["custom_text[submit][message]"] = submit_message
             data["metadata[purchase_id]"] = purchase_id
             # Stripe copies PaymentIntent metadata to the Charge used for refund notifications.
             data["payment_intent_data[metadata][purchase_id]"] = purchase_id

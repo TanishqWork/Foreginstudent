@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
-import { brandLogoPath, brandName } from '../../brand'
+import { brandLogoPath } from '../../brand'
+import BrandWordmark from '../shared/BrandWordmark'
 import SiteHeader from '../landing-page/components/SiteHeader'
 import SiteFooter from '../landing-page/components/SiteFooter'
 import { ui } from '../landing-page/ui'
@@ -105,7 +106,7 @@ export default function SampleReportPage() {
               height="44"
             />
             <div className="grid min-w-0">
-              <span>{brandName}</span>
+              <BrandWordmark className="text-[1.05rem] text-ink" />
               <strong className="font-bold">Admissions assessment system</strong>
             </div>
             <em className="ml-auto text-[.65rem] tracking-[.1em] text-accent-dark uppercase not-italic max-[760px]:ml-0 max-[760px]:w-full">Fictional sample</em>

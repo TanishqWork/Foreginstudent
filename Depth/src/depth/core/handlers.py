@@ -42,6 +42,8 @@ def register_exception_handlers(app: FastAPI) -> None:
             "provider_unavailable": (502, "Checkout is unavailable. Please try again later."),
             "invalid_webhook": (400, "Invalid payment event."),
             "cycle_active": (409, "Application Cycle Access is already active."),
+            "review_paid": (409, "This human review request is already paid."),
+            "notification_failed": (503, "Payment recorded; confirmation email is delayed."),
         }
         code, detail = errors[error.code]
         return JSONResponse(status_code=code, content={"detail": detail}, headers={"Cache-Control": "no-store"})

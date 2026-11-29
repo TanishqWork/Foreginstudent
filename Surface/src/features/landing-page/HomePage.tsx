@@ -16,16 +16,33 @@ import {
 import { ui } from './ui'
 
 function ConversionDock() {
-  const [visible, setVisible] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [atEnd, setAtEnd] = useState(false)
 
   useEffect(() => {
-    const updateVisibility = () => setVisible(window.scrollY > 620)
+    const updateVisibility = () => setScrolled(window.scrollY > 620)
     updateVisibility()
     window.addEventListener('scroll', updateVisibility, { passive: true })
     return () => window.removeEventListener('scroll', updateVisibility)
   }, [])
 
-  if (!visible) return null
+  // The closing section and footer are dark and carry their own links; the dark dock would hide them.
+  useEffect(() => {
+    const stops = document.querySelectorAll('[data-dock-stop]')
+    if (!stops.length || typeof IntersectionObserver === 'undefined') return
+    const inView = new Set<Element>()
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) inView.add(entry.target)
+        else inView.delete(entry.target)
+      }
+      setAtEnd(inView.size > 0)
+    })
+    stops.forEach((stop) => observer.observe(stop))
+    return () => observer.disconnect()
+  }, [])
+
+  if (!scrolled || atEnd) return null
 
   return (
     <div className="fixed bottom-[18px] left-1/2 z-40 flex w-[calc(100%_-_120px)] max-w-[820px] -translate-x-1/2 items-center justify-between gap-7 rounded-[18px] border border-white/15 bg-navy/95 py-3 pr-[13px] pl-5 text-white shadow-[0_24px_68px_rgba(17,19,27,.3)] backdrop-blur-xl max-[760px]:bottom-3 max-[760px]:w-[calc(100%_-_24px)] max-[760px]:gap-3 max-[760px]:p-[11px] max-[760px]:pl-[15px]" aria-label="Start a free assessment">

@@ -130,10 +130,18 @@ Desktop database clients can use the project's PostgreSQL connection details wit
 | GET | `/api/assessments/{id}/free` | The owner's assessment status: `generating`, `ready` with the validated `free-diagnostic.v1` report, or `failed` with a safe message |
 | POST | `/api/payments/cycle/checkout` | Open Stripe test Checkout for Application Cycle Access |
 | GET | `/api/payments/cycle` | Return the signed-in customer's cycle status and expiry |
+| POST | `/api/payments/human-review/checkout` | Save the $249 human review details as an unpaid order and open Stripe Checkout |
+| GET | `/api/payments/human-review` | List the signed-in student's human review requests, payments, and confirmation emails |
 
 Application Cycle Access unlocks unlimited complete reports for 12 calendar months
 from confirmed payment. The dashboard displays the test charge before checkout
 and shows a notice seven days before expiry. See [Stripe test configuration](Depth/README.md#application-cycle-access).
+
+Human review ($249) is requested from **Human review** in the dashboard. The student
+fills in their details, which are saved as one JSON document marked unpaid, then pays
+through Stripe. The verified webhook marks the same document paid and emails the
+details to the owner and an acknowledgement to the student through the configured
+SMTP mailbox (Hostinger). See [Human review](Depth/README.md#human-review).
 
 Sign-in works from the frontend or Swagger's **Try it out**. Browser authentication requests must come from the configured `FRONTEND_URL` or `API_URL`; other origins are rejected. Command-line requests without an `Origin` header are also supported.
 

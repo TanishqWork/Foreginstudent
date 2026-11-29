@@ -1,10 +1,12 @@
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { brandLogoPath } from '../../brand'
+import BrandWordmark from '../shared/BrandWordmark'
 import StatementLoader from '../shared/StatementLoader'
 import { useAuth } from '../account/auth-context'
 import AssessmentPage from '../assessment/AssessmentPage'
 import CompleteReportPage from '../complete-report/CompleteReportPage'
 import HistoryPage from '../history/HistoryPage'
+import HumanReviewPage from '../human-review/HumanReviewPage'
 import PaymentHistoryPage from '../payments/PaymentHistoryPage'
 import { useCycleAccess } from '../payments/use-cycle-access'
 import { formatDateTime } from '../history/format'
@@ -15,6 +17,7 @@ const navigation = [
   { path: '/assessment', label: 'Free assessment', icon: 'checkCircle' },
   { path: '/complete-report', label: 'Complete report', icon: 'file' },
   { path: '/history', label: 'History', icon: 'clock' },
+  { path: '/human-review', label: 'Human review', icon: 'message' },
   { path: '/payments', label: 'Payment history', icon: 'card' },
 ] as const
 
@@ -24,7 +27,7 @@ function WorkspaceShell() {
   const navigate = useNavigate()
   const cycle = useCycleAccess(location.pathname === '/dashboard/payments' && new URLSearchParams(location.search).get('cycle') === 'success')
   const access = cycle.access
-  const currentTitle = location.pathname.includes('/complete-report') ? 'Complete report' : location.pathname.includes('/history') ? 'History' : location.pathname.includes('/payments') ? 'Payment history' : 'Free assessment'
+  const currentTitle = location.pathname.includes('/complete-report') ? 'Complete report' : location.pathname.includes('/history') ? 'History' : location.pathname.includes('/human-review') ? 'Human review' : location.pathname.includes('/payments') ? 'Payment history' : 'Free assessment'
   const profileName = session?.user.email.split('@')[0].split(/[._-]/u)[0] || 'Account'
   const initial = profileName.slice(0, 1).toUpperCase()
 
@@ -40,7 +43,7 @@ function WorkspaceShell() {
   return <div className="st-app">
     <a href="#student-main" className="st-skip">Skip to content</a>
     <aside className="st-sidebar" aria-label="Student dashboard navigation">
-      <Link className="st-brand" to="/dashboard/assessment"><img className="st-brand-mark" src={brandLogoPath} alt="" width="38" height="38"/><span>statement<span className="st-brand-light">studio</span><small>YOUR ASSESSMENT DASHBOARD</small></span></Link>
+      <Link className="st-brand" to="/dashboard/assessment"><img className="st-brand-mark" src={brandLogoPath} alt="" width="38" height="38"/><span><BrandWordmark/><small>YOUR ASSESSMENT DASHBOARD</small></span></Link>
       <nav aria-label="Dashboard">
         <span className="st-nav-label">ASSESSMENT</span>
         {navigation.map((item) => <NavLink key={item.path} to={`/dashboard${item.path}`} className={({ isActive }) => `st-nav-link ${isActive ? 'is-active' : ''}`}><Icon name={item.icon}/>{item.label}</NavLink>)}
@@ -59,6 +62,7 @@ function WorkspaceShell() {
         <Route path="assessment" element={<div className="st-embedded-assessment"><AssessmentPage embedded cycleActive={access?.status === 'active'}/></div>}/>
         <Route path="complete-report" element={<CompleteReportPage/>}/>
         <Route path="history" element={<HistoryPage/>}/>
+        <Route path="human-review" element={<HumanReviewPage/>}/>
         <Route path="payments" element={<PaymentHistoryPage cycle={cycle}/>}/>
         <Route path="*" element={<Navigate to="/dashboard/assessment" replace/>}/>
       </Routes></main>

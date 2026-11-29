@@ -29,3 +29,10 @@ export const plans = [
   { id: 'cycle', title: 'Application cycle access', description: 'Unlimited complete reports for 12 months from payment, with program fit checks and saved report history', action: 'Choose cycle access', price: '$99' },
   { id: 'expert', title: 'Application cycle + human review', description: 'Everything in cycle access plus one detailed strategic and line-level human review', action: 'Add human review', price: '$249' },
 ] as const
+
+/** Dr Banda Khalifa's public profiles, as linked from his own site (gradschool.bandaconsults.com). */
+export const founderProfiles = [
+  { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/baak/' },
+  { id: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@drbandakhalifa' },
+  { id: 'website', label: 'Website', href: 'https://gradschool.bandaconsults.com/' },
+] as const

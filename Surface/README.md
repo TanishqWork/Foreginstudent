@@ -22,7 +22,7 @@ The methodology page from the handoff's `#methodology` view is implemented at `s
 
 The sample report page from the handoff's `#sample-report` view is implemented in `src/features/sample-report` at `/sample-report`. Desktop/mobile navigation and “Open a sample report” on the homepage open it. “Open complete sample report” opens `/sample-report/full`, a read-only rendering of the handoff's fictional assessment snapshot. No assessment engine or applicant input is run in the React app.
 
-The pricing page from the handoff's `#pricing` view is implemented in `src/features/pricing` at `/pricing`. Desktop/mobile navigation and the footer open this page. It preserves the four plans, recommended-plan ribbon, review-type filters, comparison strip, decision guide, and responsive layouts. The filter tabs support arrow keys, Home, and End. Plan buttons open preview checkout dialogs; payments remain disabled.
+The pricing page from the handoff's `#pricing` view is implemented in `src/features/pricing` at `/pricing`. Desktop/mobile navigation and the footer open this page. It preserves the four plans, recommended-plan ribbon, review-type filters, comparison strip, decision guide, and responsive layouts. The filter tabs support arrow keys, Home, and End. The complete-assessment button opens a preview checkout dialog. Application cycle access opens `/dashboard/payments`, and **Add human review** opens `/dashboard/human-review` with the request form.
 
 The account page is implemented at `src/features/account/AccountPage.tsx` and registered at `/account`. It connects to the Depth backend through `POST /api/auth/login` with an email and password. FastAPI delegates authentication to Supabase Auth. A new email creates an account; an existing email requires its correct password. The form clears after sign-in or a pending-confirmation response. If the project requires email confirmation, the page asks the user to check their email before signing in. Existing migrated passwords may contain up to 128 characters; password values are never trimmed. Sessions last one day. Desktop and mobile navigation change to **My account** after sign-in.
 
@@ -45,6 +45,15 @@ backend's Stripe test charge, the student's expiry date and time, and a dashboar
 notice during the last seven days. An active pass includes unlimited complete
 reports across the account for 12 months from payment. Students renew manually
 from Payments and can reopen individual saved reports in History after expiry.
+
+**Human review** (`/dashboard/human-review`, `src/features/human-review`) lists the
+student's $249 requests with their status (Awaiting payment, Paid, Refunded), submitted
+details, payment date, and when the confirmation email was sent. **New request** opens a
+details dialog; submitting saves the details on the backend and continues to Stripe
+Checkout. An unpaid request can be reopened, edited, and paid later. After Stripe, the
+page shows a success or cancelled message and briefly checks again until the backend
+confirms payment. The details are never sent to Stripe, and the page only shows the
+signed-in student's own requests.
 
 Homepage section navigation remains available at `/#pathways` and `/#pricing`. The shorter homepage process overview and report extract remain available at `/#methodology` and `/#sample-report`. Homepage dialogs use `?panel=privacy|outcomes|checkout`, with an optional `plan` parameter for checkout. Browser back/forward and direct links work through React Router. Unrecognized paths show a 404 with a homepage link.
 

@@ -37,6 +37,8 @@ src/depth/
     health.py             Health response contracts
   integrations/
     llm.py                Async text generation through OpenAI's Responses API
+    stripe_checkout.py    Stripe Checkout sessions and webhook signature checks
+    email.py              SMTP email (Hostinger): plain text plus optional HTML alternative
     supabase_auth.py      Server-side Supabase Auth API integration
   security/
     tokens.py             Provider-token and session security helpers
@@ -47,6 +49,7 @@ src/depth/
 migrations/               Versioned database schema changes
 tests/                    Mocked LLM unit tests and isolated PostgreSQL tests
 scripts/migrate_auth_users.py  Legacy-account import through Supabase Admin API
+scripts/send_test_email.py     Send a test email (or, with --samples, both human review designs)
 start.ps1                 Migration and FastAPI startup script
 .env                      Ignored local secrets
 .env.example              Environment template
@@ -73,6 +76,8 @@ Models, request/response schemas, settings, and database setup live in separate 
 | GET | `/api/auth/recovery/callback` | Exchanges the PKCE recovery code, sets a restricted cookie, and redirects to `/reset-password` |
 | GET | `/api/auth/recovery` | Checks whether the browser has a valid restricted recovery session |
 | POST | `/api/auth/reset-password` | Accepts `password` and `password_confirmation`; updates through Supabase and revokes sessions |
+| POST | `/api/payments/human-review/checkout` | `{ request_id, details }`; saves an unpaid human review order and returns a Stripe Checkout URL |
+| GET | `/api/payments/human-review` | The signed-in student's human review orders and the checkout price, or `price_cents: null` when unavailable |
 
 Interactive route documentation is at `http://localhost:8000/docs`. Browser auth POST
 requests allow the configured `FRONTEND_URL` and `API_URL`, so both the frontend and
@@ -337,6 +342,55 @@ and records its purchase and grant in one transaction. Configure the webhook for
 `GET /api/payments/cycle` returns status, UTC expiry and whether expiry is within
 seven days. The dashboard displays those notices in the student's local time.
 
+### Human review
+
+Apply migration `0012_human_review` before starting the updated API. It adds
+`human_review_requests`: `id`, `user_id`, timestamps, and one `data` JSONB document per
+order. The document holds the student's details, `paid`, `refunded`, the Stripe payment
+facts, and `notifications.owner_sent_at` / `user_sent_at`. Row-level security is enabled
+with no policies, like the other application tables.
+
+1. The signed-in student opens **Human review** in the dashboard (the pricing page's
+   **Add human review** links there) and fills in name, program applying to, and
+   deadline. The email is the signed-in account's email from the database and is
+   shown read-only.
+2. `POST /api/payments/human-review/checkout` saves the details with `paid: false` and
+   opens Stripe Checkout for `STRIPE_HUMAN_REVIEW_PRICE_ID`. Only IDs are sent to Stripe.
+   The order ID is derived from the user and the client `request_id`, so retries reuse
+   one order and Checkout Session. Details can be edited until the order is paid.
+3. The signed webhook re-fetches the session from Stripe and requires the configured
+   price, $249.00 USD, test mode, quantity 1, and matching IDs. It then sets
+   `paid: true`, adds a `human_review` row to Payment History, and sends the emails.
+4. The owner receives every detail at `OWNER_EMAIL` (Reply-To: the student), with the
+   deadline countdown and a reply button. The student receives a warm acknowledgement
+   that Dr Banda will be in touch, the next steps, a request summary, and a dashboard
+   link (Reply-To: `OWNER_EMAIL`). Both are branded HTML with a full plain-text
+   alternative, built in `services/human_review_emails.py`; student-entered text is
+   HTML-escaped. Each email is sent at
+   most once. If SMTP fails, the payment stays recorded and the webhook returns 503 so
+   Stripe retries; the retry sends only the missing email. Without SMTP settings,
+   payments still complete and a warning is logged.
+5. `charge.refunded` sets `paid: false, refunded: true` and marks the purchase refunded.
+
+Email is sent over SMTP with TLS. For Hostinger, use `SMTP_HOST=smtp.hostinger.com`,
+`SMTP_PORT=465`, and log in with the real mailbox (`SMTP_USERNAME` = `SMTP_FROM`).
+Hostinger does not allow an alias as the SMTP sender, but `OWNER_EMAIL` may be an alias
+of that mailbox so order emails are easy to filter. Use an app password if the mailbox
+has two-factor authentication. Check the configuration with:
+
+```powershell
+uv run python scripts/send_test_email.py            # one plain test email to OWNER_EMAIL
+uv run python scripts/send_test_email.py --samples  # both human review designs, sample data
+```
+
+The deployed API host must allow outbound connections on port 465.
+
+To stay out of spam folders, the sender domain needs SPF, DKIM and DMARC records
+(Hostinger's `_spf.mail.hostinger.com`, the `hostingermail-*._domainkey` CNAMEs, and a
+`_dmarc` TXT), and `SMTP_FROM` must be the mailbox that logs in. Every message carries
+`Date` and `Message-ID` headers and a plain-text part, and the HTML contains no images,
+tracking pixels, scripts or shortened links.
+
 ## Run FastAPI with Supabase
 
 Set `DATABASE_URL` in `Depth/.env` to the PostgreSQL connection details from your
@@ -380,6 +434,7 @@ configuration, and do not manually modify the provider-managed Auth schema.
 - `auth_sessions`: provider session IDs, session-proof/recovery-token fingerprints, account references, expiration/revocation timestamps.
 - `auth_rate_limits`: hashed request/email counters shared across API workers.
 - `assessments`: saved free AI assessments — `id` (the response's `assessment_id`), `user_id` (cascade-deleted with the user), `input` and `result` JSONB, `model`, `generation_seconds`, `created_at`. Indexed by primary key and `(user_id, created_at DESC)` for a student's newest-first history. Row-level security is enabled with no policies, like the other application tables.
+- `human_review_requests`: one $249 order per row — `user_id` (cascade-deleted with the user) and a `data` JSONB document with the submitted details, `paid`/`refunded`, payment facts, and email timestamps. Indexed by `(user_id, created_at DESC)`.
 - `alembic_version`: applied database migration revision.
 
 Supabase Auth owns credential hashes and provider sessions. Legacy `password_hash`

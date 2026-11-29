@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { applicantStories, pathways, plans, reviewSteps, testimonials } from '../homepage.data'
 import { ui } from '../ui'
+import FounderProfileLinks from './FounderProfileLinks'
 
 function SectionHeading({ number, overline, title, description, className = '' }: {
   number: string
@@ -104,6 +105,10 @@ export function FounderSection() {
         <p className="mb-4 leading-[1.65] text-slate">Dr Banda Khalifa is a physician scientist, epidemiologist, global health expert, graduate admissions mentor, and Johns Hopkins trained public health and business professional.</p>
         <p className="mb-4 leading-[1.65] text-slate">The assessment framework reflects years of reviewing graduate applications and helping applicants strengthen evidence, fit, purpose, and narrative coherence.</p>
         <Link className={ui.textLink} to="/methodology">Read the methodology</Link>
+        <div className="mt-8 grid gap-3 border-t border-navy/10 pt-6">
+          <p className="m-0 text-[.86rem] font-semibold text-slate">Follow Dr Banda Khalifa</p>
+          <FounderProfileLinks variant="labelled" />
+        </div>
       </div>
     </section>
   )
@@ -166,14 +171,14 @@ export function PricingSection() {
           )
         })}
       </div>
-      <p className="col-start-3 mt-4 text-[.84rem] leading-[1.6] text-[#555967] max-[940px]:col-start-1">One-time pricing. The dashboard shows the Stripe test payment amount before checkout.</p>
+      <p className="col-start-3 mt-4 text-[.84rem] leading-[1.6] text-[#555967] max-[940px]:col-start-1">One-time pricing. You see the exact amount before checkout.</p>
     </section>
   )
 }
 
 export function ClosingSection() {
   return (
-    <section className={`${ui.darkPanel} py-[clamp(86px,10vw,132px)]`}>
+    <section data-dock-stop className={`${ui.darkPanel} py-[clamp(86px,10vw,132px)]`}>
       <div className={`${ui.shell} grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-[72px] gap-y-6 max-[760px]:grid-cols-1`}>
         <div><p className={`${ui.overline} mb-[18px] text-mint`}>Start with the draft you have</p><h2 className="max-w-[900px] font-display text-[clamp(2.8rem,5.4vw,5.6rem)] font-normal leading-[1.06] tracking-[-.025em]">Give the committee fewer reasons to hesitate.</h2></div>
         <Link className={`${ui.button} min-h-13 bg-white px-6 text-ink hover:bg-parchment max-[760px]:justify-self-start`} to="/assessment">Review my draft free</Link>
