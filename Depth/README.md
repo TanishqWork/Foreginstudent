@@ -188,6 +188,14 @@ SMTP in Supabase Auth before offering recovery to arbitrary public users; the
 application does not need SMTP credentials in its frontend. See
 [Supabase's email-delivery guide](https://supabase.com/docs/guides/auth/auth-smtp).
 
+Branded auth email templates live in `docs/supabase-email-templates/`. Paste
+`confirm-signup.html` into **Authentication → Emails → Templates → Confirm signup**
+(subject: `Confirm your Statement Studio account`) and `reset-password.html` into
+**Reset password** (subject: `Reset your Statement Studio password`). They keep Supabase's
+`{{ .ConfirmationURL }}`, so the PKCE callbacks are unchanged. Supabase custom SMTP must log
+in with a real Hostinger mailbox (currently `banda@drbandakhalifa.com`); aliases such as
+`noreply@` are rejected with `535 Authentication failed`.
+
 ## Existing database migration
 
 Keep the applied migrations intact. `0002_password_auth` added legacy Argon2id
@@ -394,8 +402,8 @@ The deployed API host must allow outbound connections on port 465.
 To stay out of spam folders, the sender domain needs SPF, DKIM and DMARC records
 (Hostinger's `_spf.mail.hostinger.com`, the `hostingermail-*._domainkey` CNAMEs, and a
 `_dmarc` TXT), and `SMTP_FROM` must be the mailbox that logs in. Every message carries
-`Date` and `Message-ID` headers and a plain-text part, and the HTML contains no images,
-tracking pixels, scripts or shortened links.
+`Date` and `Message-ID` headers and a plain-text part. The HTML's only image is the hosted
+PNG logo (email clients do not display SVG), with no tracking pixels, scripts or shortened links.
 
 ## Run FastAPI with Supabase
 

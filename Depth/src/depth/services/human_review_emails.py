@@ -2,7 +2,7 @@
 
 The HTML follows the site's look (canvas, navy, indigo accent, Georgia headings, the lowercase
 wordmark) using tables and inline styles, which is what mail clients render reliably. It has no
-images, trackers or shortened links, and a full plain-text alternative, which keeps spam scores low.
+trackers or shortened links and only one image, the hosted logo, and a full plain-text alternative, which keeps spam scores low.
 Every student-supplied value is HTML-escaped; the subject is a header, which EmailMessage guards.
 """
 from dataclasses import dataclass
@@ -18,6 +18,8 @@ INK, NAVY, ACCENT, SLATE, MUTED = "#191a20", "#11131b", "#5758e8", "#565a68", "#
 CANVAS, SUBTLE, PARCHMENT, LINE = "#f6f5f1", "#fafafd", "#ebeafd", "rgba(17,19,27,0.08)"
 POSITIVE, MINT, DANGER = "#197360", "#bfead9", "#87384d"
 URGENT_DAYS = 30
+# PNG, not the SVG: Gmail and Outlook do not display SVG images.
+LOGO_URL = "https://statementstudio.vercel.app/assets/open-margin-blue-cropped.png"
 
 
 @dataclass(frozen=True)
@@ -112,7 +114,7 @@ def _document(title: str, preheader: str, card: str, footer: str) -> str:
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{CANVAS};">
 <tr><td align="center" style="padding:36px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
-<tr><td align="center" style="padding:0 0 22px;font-family:{SANS};font-size:22px;font-weight:800;letter-spacing:-0.03em;color:{NAVY};">statement studio</td></tr>
+<tr><td align="center" style="padding:0 0 22px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle" style="padding-right:10px;"><img src="{LOGO_URL}" width="36" height="36" alt="Statement Studio" style="display:block;border:0;outline:none;width:36px;height:36px;"></td><td valign="middle" style="font-family:{SANS};font-size:22px;font-weight:800;letter-spacing:-0.03em;color:{NAVY};">statement studio</td></tr></table></td></tr>
 <tr><td style="background:#ffffff;border-radius:20px;overflow:hidden;">
 {card}
 </td></tr>
