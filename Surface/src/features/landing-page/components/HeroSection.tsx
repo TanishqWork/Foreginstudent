@@ -19,8 +19,7 @@ export default function HeroSection() {
     <>
       <div className="relative isolate mx-auto mt-[18px] grid min-h-[calc(100svh_-_94px)] w-[calc(100%_-_34px)] max-w-[1400px] grid-cols-[minmax(0,.92fr)_minmax(470px,1.08fr)] items-center gap-[clamp(54px,6vw,94px)] overflow-hidden rounded-[34px] border border-accent/10 bg-[radial-gradient(circle_at_88%_14%,rgba(255,255,255,.9),transparent_25rem),radial-gradient(circle_at_42%_115%,rgba(191,234,217,.6),transparent_29rem),linear-gradient(135deg,#eef0ff_0%,#dce2ff_48%,#f4f2ff_100%)] px-[clamp(28px,5vw,74px)] py-[clamp(68px,6.5vw,102px)] min-[941px]:max-[1360px]:grid-cols-[minmax(0,.9fr)_minmax(430px,1.1fr)] min-[941px]:max-[1360px]:gap-[34px] min-[941px]:max-[1360px]:p-12 max-[940px]:min-h-0 max-[940px]:grid-cols-1 max-[720px]:mt-[9px] max-[720px]:w-[calc(100%_-_18px)] max-[720px]:gap-[38px] max-[720px]:rounded-[25px] max-[720px]:px-5 max-[720px]:pt-[52px] max-[720px]:pb-[26px]">
         <div className="relative z-10 min-w-0">
-          <p className={`${ui.overline} mb-6 flex items-center gap-2.5 text-[#404451] max-[720px]:text-[.72rem]`}>
-            <span className="size-2 shrink-0 rounded-full bg-coral shadow-[0_0_0_5px_rgba(255,115,88,.13)]" aria-hidden="true" />
+          <p className={`${ui.overline} mb-6 text-[#404451] max-[720px]:text-[.72rem]`}>
             Graduate admissions statement assessment
           </p>
           <h1 className="mb-7 max-w-[790px] font-display text-[clamp(4rem,6.1vw,6.8rem)] font-normal leading-[.91] tracking-[-.045em] text-balance text-navy min-[941px]:max-[1360px]:mb-5 min-[941px]:max-[1360px]:text-[clamp(3.7rem,5.5vw,4.75rem)] max-[940px]:text-[clamp(4rem,10vw,6.5rem)] max-[720px]:text-[clamp(3.25rem,14vw,4.7rem)] max-[720px]:leading-[.92]">Find the sentence that makes an admissions reader hesitate.</h1>

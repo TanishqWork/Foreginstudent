@@ -138,7 +138,7 @@ export default function PricingPage() {
 
           <section className={`${ui.darkPanel} grid grid-cols-[minmax(260px,.75fr)_minmax(0,1.25fr)] gap-[60px] rounded-card p-[42px] max-[851px]:grid-cols-1 max-[621px]:p-7`} aria-labelledby="pricing-guide-heading">
             <div>
-              <p className={`${ui.overline} mb-[18px] text-accent-soft`}>A simple decision</p>
+              <p className={`${ui.overline} mb-[18px] text-mint`}>A simple decision</p>
               <h2 className="mt-2 mb-0 font-display text-[clamp(1.8rem,3.5vw,3.4rem)] font-normal leading-none tracking-[-.025em] text-white" id="pricing-guide-heading">Choose based on how much work remains.</h2>
             </div>
             <div className="grid gap-px overflow-hidden rounded-xl border border-white/12 bg-white/12">
