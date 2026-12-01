@@ -241,21 +241,27 @@ def test_unpaid_session_and_bad_signature_change_nothing():
     assert only_row(reviews)["paid"] is False
 
 
-def test_smtp_failure_keeps_payment_and_retry_sends_only_missing_email():
-    mailer = FakeMailer(fail_for={"student@example.com"})
+@pytest.mark.parametrize("failed_recipient, successful_recipient, missing_stamp, sent_stamp", [
+    ("student@example.com", "reviews@example.com", "user_sent_at", "owner_sent_at"),
+    ("reviews@example.com", "student@example.com", "owner_sent_at", "user_sent_at"),
+])
+def test_smtp_failure_keeps_payment_and_retry_sends_only_missing_email(
+    failed_recipient, successful_recipient, missing_stamp, sent_stamp,
+):
+    mailer = FakeMailer(fail_for={failed_recipient})
     reviews, stripe = service(mailer), ReviewStripe()
     checkout(reviews, stripe)
     event = stripe.paid_event()
     with pytest.raises(PaymentError, match="notification_failed"):
         deliver(event, reviews, stripe=stripe)
     data = only_row(reviews)
-    assert data["paid"] is True and data["notifications"]["owner_sent_at"] and data["notifications"]["user_sent_at"] is None
-    assert [m["to"] for m in mailer.sent] == ["reviews@example.com"]
+    assert data["paid"] is True and data["notifications"][sent_stamp] and data["notifications"][missing_stamp] is None
+    assert [m["to"] for m in mailer.sent] == [successful_recipient]
 
     mailer.fail_for = set()
     deliver(event, reviews, stripe=stripe)
-    assert [m["to"] for m in mailer.sent] == ["reviews@example.com", "student@example.com"]
-    assert only_row(reviews)["notifications"]["user_sent_at"]
+    assert [m["to"] for m in mailer.sent] == [successful_recipient, failed_recipient]
+    assert only_row(reviews)["notifications"][missing_stamp]
 
 
 def test_unconfigured_email_still_records_payment():

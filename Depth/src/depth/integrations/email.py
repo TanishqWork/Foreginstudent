@@ -57,6 +57,7 @@ class SmtpMailer:
             message.add_alternative(html, subtype="html")
 
         context = ssl.create_default_context()
+        stage = "connect"
         try:
             if s.smtp_port == 465:
                 client = smtplib.SMTP_SSL(s.smtp_host, s.smtp_port, timeout=SMTP_TIMEOUT_SECONDS, context=context)
@@ -64,10 +65,14 @@ class SmtpMailer:
                 client = smtplib.SMTP(s.smtp_host, s.smtp_port, timeout=SMTP_TIMEOUT_SECONDS)
             with client:
                 if s.smtp_port != 465:
+                    stage = "starttls"
                     client.starttls(context=context)
+                stage = "login"
                 client.login(s.smtp_username, s.smtp_password.get_secret_value())
+                stage = "send"
                 client.send_message(message)
+                stage = "disconnect"
         except (smtplib.SMTPException, OSError) as error:
-            # Log only the error class: SMTP replies can echo addresses or credentials.
-            logger.warning("Email delivery failed (%s)", type(error).__name__)
+            # Omit raw SMTP replies, which can echo addresses or credentials.
+            logger.warning("Email delivery failed during %s (%s)", stage, type(error).__name__)
             raise EmailUnavailable() from error

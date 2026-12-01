@@ -124,6 +124,7 @@ class HumanReviewService:
         if not self.mailer.configured:
             logger.warning("Human review emails skipped: SMTP settings and OWNER_EMAIL are not configured")
             return
+        failed = False
         for notice in _NOTICES:
             key = f"{notice}_sent_at"
             try:
@@ -144,7 +145,10 @@ class HumanReviewService:
                 self.db.commit()
             except EmailUnavailable:
                 self.db.rollback()
-                raise PaymentError("notification_failed") from None
+                logger.warning("Human review notification failed for recipient role %s", notice)
+                failed = True
             except SQLAlchemyError:
                 self.db.rollback()
                 raise
+        if failed:
+            raise PaymentError("notification_failed")

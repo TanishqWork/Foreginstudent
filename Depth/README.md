@@ -381,8 +381,9 @@ with no policies, like the other application tables.
    link (Reply-To: `OWNER_EMAIL`). Both are branded HTML with a full plain-text
    alternative, built in `services/human_review_emails.py`; student-entered text is
    HTML-escaped. Each email is sent at
-   most once. If SMTP fails, the payment stays recorded and the webhook returns 503 so
-   Stripe retries; the retry sends only the missing email. Without SMTP settings,
+   most once. The webhook attempts each recipient independently. If SMTP fails, the
+   payment stays recorded and the webhook returns 503 so Stripe retries the missing
+   sends. Backend logs identify the SMTP stage and error class. Without SMTP settings,
    payments still complete and a warning is logged.
 5. `charge.refunded` sets `paid: false, refunded: true` and marks the purchase refunded.
 
@@ -394,10 +395,13 @@ has two-factor authentication. Check the configuration with:
 
 ```powershell
 uv run python scripts/send_test_email.py            # one plain test email to OWNER_EMAIL
-uv run python scripts/send_test_email.py --samples  # both human review designs, sample data
+uv run python scripts/send_test_email.py --samples  # both template previews sent to OWNER_EMAIL
 ```
 
-The deployed API host must allow outbound connections on port 465.
+Set the SMTP variables on the deployed API as well as in the local environment. The
+deployed API host must allow outbound connections to the configured SMTP port. If
+Stripe reports 503 for a paid review, check the API logs and deployed SMTP settings.
+Stripe can retry the existing event after email delivery is restored.
 
 To stay out of spam folders, the sender domain needs SPF, DKIM and DMARC records
 (Hostinger's `_spf.mail.hostinger.com`, the `hostingermail-*._domainkey` CNAMEs, and a

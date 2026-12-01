@@ -53,10 +53,11 @@ from Payments and can reopen individual saved reports in History after expiry.
 **Human review** (`/dashboard/human-review`, `src/features/human-review`) lists the
 student's $249 requests with their status (Awaiting payment, Paid, Refunded), submitted
 details, payment date, and when the confirmation email was sent. **New request** opens a
-details dialog; submitting saves the details on the backend and continues to Stripe
-Checkout. An unpaid request can be reopened, edited, and paid later. After Stripe, the
-page shows a success or cancelled message and briefly checks again until the backend
-confirms payment. The details are never sent to Stripe, and the page only shows the
+centered details dialog. Submitting saves the details on the backend and continues to
+Stripe Checkout. An unpaid request can be reopened, edited, and paid later. After a
+completed checkout, the page briefly checks for payment and the confirmation email.
+The request shows the email as pending until the backend records a send. The details
+are never sent to Stripe, and the page only shows the
 signed-in student's own requests.
 
 Homepage section navigation remains available at `/#pathways` and `/#pricing`. The shorter homepage process overview and report extract remain available at `/#methodology` and `/#sample-report`. Homepage dialogs use `?panel=privacy|outcomes|checkout`, with an optional `plan` parameter for checkout. Browser back/forward and direct links work through React Router. Unrecognized paths show a 404 with a homepage link.

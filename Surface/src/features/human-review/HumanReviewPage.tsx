@@ -41,7 +41,7 @@ function ReviewCard({ item, onContinue, canPay }: { item: HumanReviewItem; onCon
       <div><dt>Paid</dt><dd>{item.paid_at ? formatDateTime(item.paid_at) : 'Not yet'}</dd></div>
       <div><dt>Confirmation email</dt><dd>{item.confirmation_sent_at
         ? <>Sent {formatDateTime(item.confirmation_sent_at)} <span aria-hidden="true">✓</span></>
-        : item.status === 'paid' ? 'Being sent' : 'Sent after payment'}</dd></div>
+        : item.status === 'paid' ? 'Pending' : item.status === 'refunded' ? '—' : 'After payment'}</dd></div>
     </dl>
     <footer className="st-review-card-foot">
       <span className="st-muted">Reference {item.reference}{item.status === 'paid' ? ' · Your reviewer will contact you by email.' : ''}</span>
@@ -87,7 +87,8 @@ export default function HumanReviewPage() {
           setForm({})
         }
         const latest = current.items[0]
-        if (notice === 'success' && latest?.status === 'awaiting_payment' && Date.now() - started < CONFIRM_WINDOW_MS) {
+        if (notice === 'success' && (!latest || latest.status === 'awaiting_payment'
+          || (latest.status === 'paid' && !latest.confirmation_sent_at)) && Date.now() - started < CONFIRM_WINDOW_MS) {
           timer = window.setTimeout(() => { void load() }, CONFIRM_POLL_MS)
         }
       } catch (cause) {
@@ -105,7 +106,6 @@ export default function HumanReviewPage() {
 
   const price = list?.price_cents ?? null
   const latest = list?.items[0]
-  const confirming = notice === 'success' && latest?.status === 'awaiting_payment'
 
   return <section className="st-review-page" aria-labelledby="human-review-heading">
     <title>Human review | Statement Studio</title>
@@ -116,9 +116,9 @@ export default function HumanReviewPage() {
       actions={price !== null && <button className="st-btn st-btn-primary" type="button" onClick={() => setForm({})}>New request · {formatPrice(price)}</button>}
     />
 
-    {notice === 'success' && (confirming
-      ? <p className="st-review-notice" role="status">Confirming your payment with Stripe… <button className="st-text-link" type="button" onClick={reload}>Check again</button></p>
-      : <p className="st-review-notice is-success" role="status">Payment received. A confirmation email is on its way to you.</p>)}
+    {notice === 'success' && list && (latest?.status === 'awaiting_payment' || !latest
+      ? <p className="st-review-notice" role="status">Checking your payment with Stripe… <button className="st-text-link" type="button" onClick={reload}>Check again</button></p>
+      : <p className={`st-review-notice${latest.status === 'paid' ? ' is-success' : ''}`} role="status">Checkout complete. Your payment and confirmation email status are shown below.</p>)}
     {notice === 'cancelled' && <p className="st-review-notice" role="status">Checkout cancelled. Your details are saved below, so you can pay whenever you’re ready.</p>}
     {list && price === null && <p className="st-review-notice" role="status">Human review checkout is not available right now. Your saved requests are still listed below.</p>}
 

@@ -26,7 +26,9 @@ def test_student_email_is_warm_branded_and_complete():
     assert "statement studio" in html and "Dr Banda will be in touch." in html
     assert 'href="https://app.example.test/dashboard/human-review"' in html
     assert "mailto:reviews@example.com" in html
-    assert "<img" not in html and "<script" not in html.lower()
+    assert html.count("<img ") == 1
+    assert 'src="https://statementstudio.vercel.app/assets/open-margin-blue-cropped.png"' in html
+    assert "<script" not in html.lower()
 
 
 def test_owner_email_shows_details_countdown_and_reply_link():
@@ -50,7 +52,8 @@ def test_student_supplied_text_is_escaped_in_html():
     data = order(full_name=hostile, target_program='"><img src=x onerror=alert(1)>')
     for mail in (owner_email(data, today=date(2026, 11, 30)),
                  student_email(data, frontend_url="https://app.example.test", reply_address="reviews@example.com")):
-        assert "<script>" not in mail.html and "<img" not in mail.html and 'href="https://evil.test"' not in mail.html
+        assert "<script>" not in mail.html and '<img src=x' not in mail.html
+        assert mail.html.count("<img ") == 1 and 'href="https://evil.test"' not in mail.html
         assert "&lt;script&gt;" in mail.html
 
 
