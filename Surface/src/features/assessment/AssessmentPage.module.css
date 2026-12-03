@@ -176,6 +176,7 @@
   color: white;
   box-shadow: 0 30px 80px rgba(5, 17, 29, .18);
 }
+.guide .overline { color: var(--color-accent-soft); }
 .guide h2 { margin: 14px 0; color: white; font-size: 1.72rem; font-weight: 650; line-height: 1.08; letter-spacing: -.035em; }
 .guide > p:not(.overline) { color: rgba(255, 255, 255, .78); font-size: .875rem; line-height: 1.6; }
 .guide ol { display: grid; margin: 24px 0; padding: 0; list-style: none; }

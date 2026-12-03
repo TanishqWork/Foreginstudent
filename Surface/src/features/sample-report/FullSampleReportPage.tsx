@@ -88,7 +88,7 @@ function SentenceLab() {
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filter sentence findings">
         {['all', 'keep', 'refine', 'rebuild'].map((status) => {
           const count = status === 'all' ? rows.length : report.draft.sentenceSummary[status as keyof typeof report.draft.sentenceSummary]
-          return <button className={`${ui.focus} min-h-11 cursor-pointer rounded-full border px-4 py-2 text-sm font-bold capitalize transition-colors motion-reduce:transition-none ${filter === status ? 'border-navy bg-navy text-white' : 'border-line bg-white text-slate hover:bg-parchment'}`} type="button" aria-pressed={filter === status} key={status} onClick={() => setFilter(status)}>{status} <span className="ml-1 opacity-75">{count}</span></button>
+          return <button className={`${ui.focus} min-h-11 cursor-pointer rounded-full border px-4 py-2 text-sm font-bold capitalize transition-colors motion-reduce:transition-none ${filter === status ? 'border-navy bg-navy text-white' : 'border-line bg-white text-slate hover:bg-parchment'}`} type="button" aria-pressed={filter === status} key={status} onClick={() => setFilter(status)}>{status} <span className="ml-1">{count}</span></button>
         })}
       </div>
       <p className="mb-3 text-sm text-muted" role="status">Showing {visible.length} of {rows.length} sentences.</p>
@@ -173,7 +173,7 @@ function VoiceSection() {
   const findings = voice.findings.filter((finding) => finding.excerpt).slice(0, 6)
   return (
     <ReportSection id="report-voice" number="07" eyebrow="Voice, grounding, and originality" title="How specific, human, and defensible the writing feels">
-      <div className="mb-7 rounded-card border border-accent/20 bg-parchment p-5 sm:p-7"><strong className="mb-2 block text-lg">Writing-pattern review · Not an AI detector</strong><p className="text-sm leading-relaxed text-slate">{voice.disclaimer} {voice.methodologyNote}</p></div>
+      <div className="mb-7 rounded-card border border-accent/20 bg-parchment p-5 sm:p-7"><strong className="mb-2 block text-lg">Writing-pattern review</strong><p className="text-sm leading-relaxed text-slate">{voice.disclaimer} {voice.methodologyNote}</p></div>
       <div className="mb-7 grid gap-5 lg:grid-cols-[.8fr_1.2fr]">
         <article className={`${panel} bg-mint/30`}><span className={`${smallLabel} text-positive`}>Overall classification</span><h3 className="mt-4 mb-4 font-display text-3xl">{voice.classificationLabel}</h3><p className="text-sm leading-relaxed text-slate">{voice.why}</p></article>
         <div className="grid gap-4 sm:grid-cols-2">{metrics.map(([label, metric]) => <article className={panel} key={label}><h3 className="mb-2 text-xs font-bold text-muted">{label}</h3><strong className="mb-2 block text-xl">{metric.label}</strong><p className="mb-4 text-xs leading-relaxed text-slate">{metric.display}</p><Meter value={Math.round(metric.value * 100)} label={`${label}: ${metric.label}`} /></article>)}</div>

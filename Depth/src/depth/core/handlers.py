@@ -51,7 +51,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(LLMError)
     async def llm_error(request: Request, error: LLMError):
         return JSONResponse(
-            status_code=502, content={"detail": "AI generation did not return a complete response."},
+            status_code=502, content={"detail": "The review could not finish. Please try again."},
         )
 
     @app.exception_handler(AuthenticationError)

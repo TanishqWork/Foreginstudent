@@ -298,8 +298,8 @@
         "Vary sentence openings and rhythm according to the content, not a template.",
         "Protect the applicant's own wording while making every claim concrete and defensible."
       ],
-      "disclaimer": "This is a writing-pattern review, not an AI detector. It does not determine authorship, calculate an AI probability, or accuse the applicant of using any tool.",
-      "methodologyNote": "The review checks observable language and structure. It cannot determine who or what wrote the statement."
+      "disclaimer": "This review describes observable writing patterns and how well the draft supports its claims.",
+      "methodologyNote": "Its findings are limited to the wording and structure of the statement."
     },
     "riskFlags": [],
     "paragraphFeedback": [
@@ -1650,7 +1650,7 @@
             "cls": "developing",
             "path": "Refine"
           },
-          "why": "The draft demonstrates reflection carried by evidence rather than a stated moral, but it is constrained by applicant-specific grounding and distinctive detail that belongs to this applicant. This dimension reviews writing patterns and grounding. It does not determine authorship or estimate AI use.",
+          "why": "The draft demonstrates reflection carried by evidence rather than a stated moral, but it is constrained by applicant-specific grounding and distinctive detail that belongs to this applicant. This dimension focuses on observable writing patterns and how well the claims are grounded.",
           "evidence": "These responsibilities strengthened my ability to lead under pressure, but they also exposed gaps in my preparation.",
           "nextAction": "Add the actual role, setting, method, decision, population, or result behind each major claim.",
           "criteriaMet": [
@@ -1793,7 +1793,7 @@
           "cls": "developing",
           "path": "Refine"
         },
-        "why": "The draft demonstrates reflection carried by evidence rather than a stated moral, but it is constrained by applicant-specific grounding and distinctive detail that belongs to this applicant. This dimension reviews writing patterns and grounding. It does not determine authorship or estimate AI use.",
+        "why": "The draft demonstrates reflection carried by evidence rather than a stated moral, but it is constrained by applicant-specific grounding and distinctive detail that belongs to this applicant. This dimension focuses on observable writing patterns and how well the claims are grounded.",
         "evidence": "These responsibilities strengthened my ability to lead under pressure, but they also exposed gaps in my preparation.",
         "nextAction": "Add the actual role, setting, method, decision, population, or result behind each major claim.",
         "criteriaMet": [
@@ -1897,7 +1897,7 @@
       "score": 60,
       "level": 2,
       "levelLabel": "Developing",
-      "why": "The draft demonstrates reflection carried by evidence rather than a stated moral, but it is constrained by applicant-specific grounding and distinctive detail that belongs to this applicant. This dimension reviews writing patterns and grounding. It does not determine authorship or estimate AI use.",
+      "why": "The draft demonstrates reflection carried by evidence rather than a stated moral, but it is constrained by applicant-specific grounding and distinctive detail that belongs to this applicant. This dimension focuses on observable writing patterns and how well the claims are grounded.",
       "evidence": "These responsibilities strengthened my ability to lead under pressure, but they also exposed gaps in my preparation.",
       "nextAction": "Add the actual role, setting, method, decision, population, or result behind each major claim.",
       "weight": 8,
@@ -2009,7 +2009,7 @@
     "score": 60,
     "level": 2,
     "levelLabel": "Developing",
-    "why": "The draft demonstrates reflection carried by evidence rather than a stated moral, but it is constrained by applicant-specific grounding and distinctive detail that belongs to this applicant. This dimension reviews writing patterns and grounding. It does not determine authorship or estimate AI use.",
+    "why": "The draft demonstrates reflection carried by evidence rather than a stated moral, but it is constrained by applicant-specific grounding and distinctive detail that belongs to this applicant. This dimension focuses on observable writing patterns and how well the claims are grounded.",
     "evidence": "These responsibilities strengthened my ability to lead under pressure, but they also exposed gaps in my preparation.",
     "nextAction": "Add the actual role, setting, method, decision, population, or result behind each major claim.",
     "weight": 8,

@@ -307,7 +307,7 @@ function AssessmentScreen({ initialPathway, embedded, cycleActive }: { initialPa
             <fieldset className={styles.formSection}>
               <legend><span>03</span>Add the program prompt</legend>
               <div className={styles.optionalHead}>
-                <div><strong id="prompt-label">Exact application prompt</strong><span>Helpful, but optional</span></div>
+                <div><strong id="prompt-label">Exact application prompt</strong><span>Highly recommended</span></div>
                 <p>Paste the wording exactly as the program provides it. This allows Statement Studio to assess whether the draft answers every part of the question.</p>
               </div>
               <label className={styles.field}>
@@ -345,7 +345,7 @@ function AssessmentScreen({ initialPathway, embedded, cycleActive }: { initialPa
             </div>
             <div ref={confirmationRef} className={styles.submit}>
               <button disabled={pending} className={`${ui.button} ${ui.primary} min-h-[52px] cursor-pointer px-6 tracking-[-.01em] disabled:opacity-60`} id="run-assessment" type="submit">{pending ? 'Reviewing your statement…' : embedded && session ? 'Confirm and run assessment' : 'Run free assessment'}</button>
-              <div><strong>{hasStatement ? 'Review your information before continuing.' : 'Paste your statement to begin.'}</strong><small>{embedded && session ? 'Confirmation sends this draft and context to OpenAI.' : 'Sign in to continue with your assessment.'}</small></div>
+              <div><strong>{hasStatement ? 'Review your information before continuing.' : 'Paste your statement to begin.'}</strong><small>{embedded && session ? 'When you confirm, we send your draft and application context to an external provider for automated assessment.' : 'Sign in to continue with your assessment.'}</small></div>
             </div>
             {error && <p ref={errorRef} className="mt-4 text-sm text-red-700" role="alert">{error}</p>}
           </div>

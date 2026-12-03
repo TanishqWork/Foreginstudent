@@ -33,6 +33,6 @@ export const methodologyPrinciples = [
     number: '06',
     title: 'Voice, grounding, and integrity',
     description:
-      'The framework checks whether claims are applicant-specific, defensible, and written in a natural voice. It flags formulaic patterns without determining authorship or estimating AI use.',
+      'The framework checks whether claims are applicant-specific, defensible, and written in a natural voice. It flags formulaic wording as an opportunity to revise. Its findings are limited to observable writing patterns.',
   },
 ] as const

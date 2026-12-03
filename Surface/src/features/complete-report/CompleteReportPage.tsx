@@ -44,7 +44,7 @@ function MockCheckout({ busy, error, onDismiss, onConfirm }: { busy: boolean; er
       <p className={styles.eyebrow}>Complete report access</p>
       <div className={styles.checkoutHeading}><h2 id="complete-checkout-heading">Complete report</h2><strong>{completePlan?.price ?? '$29'}</strong></div>
       <p id="complete-checkout-description">Stripe test checkout unlocks two successful complete report generations for this assessment.</p>
-      <ul className={styles.features}><li>Two successful detailed reports for this statement</li><li>Failed AI attempts do not use paid access</li><li>The original assessment and score kept alongside each report</li></ul>
+      <ul className={styles.features}><li>Two successful detailed reports for this statement</li><li>Only successful reports count toward your paid access</li><li>The original assessment and score kept alongside each report</li></ul>
       {error && <p className={styles.error} role="alert">{error}</p>}
       <button className={styles.primaryButton} disabled={busy} type="button" onClick={onConfirm}>{busy ? 'Opening checkout…' : `Continue to secure checkout · ${completePlan?.price ?? '$29'}`}</button>
       <button className={styles.textButton} disabled={busy} type="button" onClick={onDismiss}>Return to report</button>
@@ -274,7 +274,7 @@ function CompleteReportFlow({ assessmentId, userId, returnPath, attemptId }: { a
           <div className={styles.panel}><h2>Complete the assessment context first.</h2><p>A complete report needs a usable first assessment. Add the missing information and run the free assessment again.</p><Link className={styles.primaryButton} to="/dashboard/assessment">Return to free assessment</Link></div>
         ) : reportState.status === 'locked' || reportState.status === 'failed' && canBuy ? (
           <div className={styles.unlockPanel}>
-            <div><span className={styles.label}>Two complete reports</span><h2>Follow the argument, sentence by sentence.</h2><p>Unlock two successful detailed reviews of your existing statement and its revision priorities.</p><ul className={styles.features}><li>Sentence, paragraph, evidence, and revision feedback</li><li>Failed AI attempts do not use paid access</li><li>The full response to read and copy</li></ul></div>
+            <div><span className={styles.label}>Two complete reports</span><h2>Follow the argument, sentence by sentence.</h2><p>Unlock two successful detailed reviews of your existing statement and its revision priorities.</p><ul className={styles.features}><li>Sentence, paragraph, evidence, and revision feedback</li><li>Only successful reports count toward your paid access</li><li>The full response to read and copy</li></ul></div>
             <div className={styles.unlockAction}><strong>{completePlan?.price ?? '$29'}</strong><span>2 successful complete reports</span><button className={styles.primaryButton} type="button" onClick={() => { setError(''); setCheckoutOpen(true) }}>Pay {completePlan?.price ?? '$29'}</button><Link className={styles.backLink} to="/dashboard/payments">View Application Cycle Access</Link></div>
           </div>
         ) : reportState.status === 'ready' && reportState.report !== null ? (
