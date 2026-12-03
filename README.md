@@ -51,6 +51,13 @@ uv run uvicorn depth.main:app --host 127.0.0.1 --port 8000 --reload
 
 After dependencies are installed, `Depth/start.ps1` can apply migrations and start the API using the existing virtual environment. Run `.\start.ps1 -Reload` from `Depth` for automatic development reloads. The optional `-Port` argument defaults to 8000; for example, `.\start.ps1 -Reload -Port 8000`. Stop the API with Ctrl+C.
 
+On macOS or Linux, run this command from `Depth` after the virtual environment is set up. The environment variables apply to this process, so it can run locally using a `.env` configured for the deployed site. The frontend address must match the browser address for sign-in to work.
+
+```sh
+FRONTEND_URL=http://localhost:5173 COOKIE_SECURE=false \
+  .venv/bin/python -m uvicorn depth.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
 In a separate terminal, start the frontend from the repository root:
 
 ```powershell

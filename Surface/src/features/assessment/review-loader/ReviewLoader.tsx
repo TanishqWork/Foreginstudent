@@ -113,7 +113,7 @@ export default function ReviewLoader({ elapsedSeconds, headingRef }: { elapsedSe
   return (
     <section className={styles.loader} aria-labelledby="review-loader-heading" aria-busy="true">
       <p className={styles.kicker}>Statement Studio</p>
-      <h1 id="review-loader-heading" ref={headingRef} tabIndex={-1} className={styles.title}>Reviewing your statement</h1>
+      <h2 id="review-loader-heading" ref={headingRef} tabIndex={-1} className={styles.title}>Reviewing your statement</h2>
 
       <svg
         ref={svgRef}

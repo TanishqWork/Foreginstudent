@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { SubmitEvent } from 'react'
+import type { ClipboardEvent, SubmitEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import SiteHeader from '../landing-page/components/SiteHeader'
 import SiteFooter from '../landing-page/components/SiteFooter'
@@ -18,22 +18,27 @@ import RecentAssessments from '../history/RecentAssessments'
 import { useCycleAccess } from '../payments/use-cycle-access'
 import ReviewLoader from './review-loader/ReviewLoader'
 import { preloadReviewLoader } from './review-loader/preload'
+import DocumentCheck from './DocumentCheck'
+import { inspectStatement, maxProgramWordLimit, maxStatementCharacters } from './document-check'
+import { addParagraphSpacing, formattedStatementPaste } from './statement-paste'
 
 const preflightSteps = [
   ['Copy from Word or Google Docs', 'This gives the most reliable paragraph structure.'],
   ['Remove the title and heading', 'Do not include “Statement of purpose” or a document title.'],
   ['Remove identity details', 'Do not include your name, email, phone number, address, or application ID.'],
-  ['Keep paragraph breaks', 'Leave one blank line between paragraphs before copying.'],
+  ['Keep paragraph breaks', 'Use blank lines between paragraphs when copying plain text.'],
 ] as const
 
 const pasteGuide = [
   ['Open the final Word document', 'Select only the essay body.'],
   ['Copy the body text', 'Exclude the name, address, heading, and page numbers.'],
-  ['Paste once', 'The paragraph map below the editor confirms the structure.'],
-  ['Review the document check', 'Resolve any warning before running the assessment.'],
+  ['Paste once', 'Check the paragraph count below the editor.'],
+  ['Review the document check', 'Review any warnings before running the assessment.'],
 ] as const
 
 function AssessmentScreen({ initialPathway, embedded, cycleActive }: { initialPathway: PathwayId; embedded: boolean; cycleActive: boolean }) {
+  const Content = embedded ? 'section' : 'main'
+  const IntakeHeading = embedded ? 'h2' : 'h1'
   const navigate = useNavigate()
   const { session } = useAuth()
   const [searchParams] = useSearchParams()
@@ -67,8 +72,12 @@ function AssessmentScreen({ initialPathway, embedded, cycleActive }: { initialPa
   const [statement, setStatement] = useState(savedDraft?.statement ?? '')
   const profile = assessmentPathways.find((item) => item.id === context.pathway)!
   const statementType = statementTypes.find((item) => item.value === context.statementType)!
-  const wordCount = statement.trim() ? statement.trim().split(/\s+/u).length : 0
-  const essentialsComplete = 2 + Number(Boolean(context.field.trim())) + Number(wordCount >= 80)
+  const documentCheck = inspectStatement(statement, context.wordLimit)
+  const spacedStatement = addParagraphSpacing(statement)
+  const { paragraphCount, wordCount, wordLimit, exceedsCharacterLimit } = documentCheck
+  const hasStatement = paragraphCount > 0
+  const statementError = !hasStatement ? 'Paste your statement to continue.' : exceedsCharacterLimit ? `Shorten your statement to ${maxStatementCharacters.toLocaleString()} characters or fewer.` : ''
+  const essentialsComplete = 2 + Number(Boolean(context.field.trim())) + Number(!statementError)
 
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true })
@@ -135,6 +144,27 @@ function AssessmentScreen({ initialPathway, embedded, cycleActive }: { initialPa
     setContext((current) => ({ ...current, [name]: value }))
   }
 
+  function updateStatement(value: string) {
+    statementRef.current?.setCustomValidity('')
+    setStatement(value)
+  }
+
+  function pasteStatement(event: ClipboardEvent<HTMLTextAreaElement>) {
+    const plainText = event.clipboardData.getData('text/plain').replace(/\r\n?/gu, '\n')
+    const formatted = formattedStatementPaste(event.clipboardData.getData('text/html'), plainText)
+    if (formatted === null || formatted === plainText) return
+
+    event.preventDefault()
+    const editor = event.currentTarget
+    editor.setRangeText(formatted, editor.selectionStart, editor.selectionEnd, 'end')
+    updateStatement(editor.value)
+  }
+
+  function separateStatementLines() {
+    updateStatement(spacedStatement)
+    statementRef.current?.focus({ preventScroll: true })
+  }
+
   function selectPathway(pathway: PathwayId) {
     const nextProfile = assessmentPathways.find((item) => item.id === pathway)!
     setContext((current) => ({
@@ -147,7 +177,9 @@ function AssessmentScreen({ initialPathway, embedded, cycleActive }: { initialPa
 
   async function runAssessment(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pending || !event.currentTarget.reportValidity()) return
+    if (pending) return
+    statementRef.current?.setCustomValidity(statementError)
+    if (!event.currentTarget.reportValidity()) return
     setError('')
     try { saveAssessmentDraft({ context, prompt, statement }) }
     catch { setError('Your browser cannot preserve this draft during sign-in. Keep a copy of your statement before continuing.'); return }
@@ -189,12 +221,12 @@ function AssessmentScreen({ initialPathway, embedded, cycleActive }: { initialPa
       <div className={`${styles.page} ${embedded ? styles.embedded : ''}`}>
         <title>Diagnostic findings | Statement Studio</title>
         {!embedded && <SiteHeader />}
-        <main className={styles.shell} id="main" aria-labelledby="diagnostic-heading">
-          <DiagnosticResult response={result} generationSeconds={generationSeconds} cycleActive={cycleActive} onStartAnother={() => {
+        <Content className={styles.shell} id="main" aria-labelledby={!embedded ? 'diagnostic-heading' : undefined}>
+          <DiagnosticResult response={result} generationSeconds={generationSeconds} cycleActive={cycleActive} embedded={embedded} onStartAnother={() => {
             setResult(null)
             requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: false }))
           }} />
-        </main>
+        </Content>
         {!embedded && <SiteFooter />}
       </div>
     )
@@ -205,9 +237,9 @@ function AssessmentScreen({ initialPathway, embedded, cycleActive }: { initialPa
       <div className={`${styles.page} ${embedded ? styles.embedded : ''}`}>
         <title>Reviewing your statement | Statement Studio</title>
         {!embedded && <SiteHeader />}
-        <main className={`${styles.shell} ${styles.pendingMain}`} id="main" aria-labelledby="review-loader-heading">
+        <Content className={`${styles.shell} ${styles.pendingMain}`} id="main" aria-labelledby={!embedded ? 'review-loader-heading' : undefined}>
           <ReviewLoader elapsedSeconds={elapsedSeconds} headingRef={loaderHeadingRef} />
-        </main>
+        </Content>
         {!embedded && <SiteFooter />}
       </div>
     )
@@ -218,13 +250,13 @@ function AssessmentScreen({ initialPathway, embedded, cycleActive }: { initialPa
       <title>Free assessment | Statement Studio</title>
       <meta name="description" content="Set your application context and paste your statement, then sign in to continue with Statement Studio." />
       {!embedded && <SiteHeader />}
-      <main className={styles.shell} id="main" aria-labelledby="assessment-heading">
+      <Content className={styles.shell} id="main" aria-labelledby="assessment-heading">
           {embedded && <RecentAssessments />}
         <div className={styles.hero}>
           <div className={styles.intro}>
             <Link className={styles.back} to="/">Return to product overview</Link>
-            <p className={styles.overline}>Free assessment</p>
-            <h1 ref={headingRef} id="assessment-heading" tabIndex={-1}>Set the context. Paste the statement as it was written.</h1>
+            {!embedded && <p className={styles.overline}>Free assessment</p>}
+            <IntakeHeading className={styles.introTitle} ref={headingRef} id="assessment-heading" tabIndex={-1}>Set the context. Paste the statement as it was written.</IntakeHeading>
             <p>Statement Studio evaluates the draft against its purpose, degree, program, and writing standard. A personal statement, research statement, and statement of purpose should not be assessed in the same way.</p>
           </div>
           <aside className={styles.summary} aria-label="Assessment readiness summary">
@@ -237,7 +269,7 @@ function AssessmentScreen({ initialPathway, embedded, cycleActive }: { initialPa
               <div><dt>Pathway</dt><dd>{profile.title}</dd></div>
               <div><dt>Statement type</dt><dd>{statementType.label}</dd></div>
               <div><dt>Prompt</dt><dd>{prompt.trim() ? 'Added' : 'Optional · not added'}</dd></div>
-              <div><dt>Draft structure</dt><dd>{statement.trim() ? 'Statement added' : 'Waiting for draft'}</dd></div>
+              <div><dt>Draft structure</dt><dd>{hasStatement ? `${paragraphCount.toLocaleString()} ${paragraphCount === 1 ? 'paragraph' : 'paragraphs'}` : 'Waiting for draft'}</dd></div>
             </dl>
           </aside>
         </div>
@@ -267,7 +299,7 @@ function AssessmentScreen({ initialPathway, embedded, cycleActive }: { initialPa
                 <label className={styles.field}><span>Applicant type</span><select id="applicant-type" value={context.applicantType} onChange={(event) => updateContext('applicantType', event.target.value)}><option value="international">International applicant</option><option value="domestic">Domestic applicant</option><option value="unsure">Prefer not to specify</option></select></label>
                 <label className={styles.field}><span>Target institution <em className={styles.optional}>Optional</em></span><input id="institution" type="text" placeholder="Johns Hopkins University" value={context.institution} onChange={(event) => updateContext('institution', event.target.value)} /></label>
                 <label className={styles.field}><span>Target program <em className={styles.optional}>Optional</em></span><input id="program" type="text" placeholder="MPH and MBA dual degree" value={context.program} onChange={(event) => updateContext('program', event.target.value)} /></label>
-                <label className={styles.field}><span>Word limit <em className={styles.optional}>Optional</em></span><input id="word-limit" type="number" min="100" max="5000" placeholder="800" value={context.wordLimit} onChange={(event) => updateContext('wordLimit', event.target.value)} /></label>
+                <label className={styles.field}><span>Word limit <em className={styles.optional}>Optional</em></span><input id="word-limit" type="number" min={1} max={maxProgramWordLimit} placeholder="800" value={context.wordLimit} onChange={(event) => updateContext('wordLimit', event.target.value)} /></label>
                 <label className={styles.field}><span>Review objective</span><select id="review-goal" value={context.reviewGoal} onChange={(event) => updateContext('reviewGoal', event.target.value)}>{profile.goals.map((goal) => <option key={goal.value} value={goal.value}>{goal.label}</option>)}</select></label>
               </div>
             </fieldset>
@@ -292,24 +324,19 @@ function AssessmentScreen({ initialPathway, embedded, cycleActive }: { initialPa
               </div>
               <div className={styles.pasteWorkspace}>
                 <div className={styles.pasteToolbar}>
-                  <div><strong>Statement document</strong><small>Paragraph boundaries will be preserved during paste.</small></div>
+                  <div><strong>Statement document</strong><small>Paste from Word or Google Docs to keep paragraph spacing.</small></div>
                   <div>
-                    <button type="button" onClick={() => setStatement((current) => current.replace(/\r\n?/gu, '\n').replace(/[\t ]+\n/gu, '\n').replace(/\n{3,}/gu, '\n\n').trim())}>Tidy paragraph spacing</button>
-                    <button type="button" onClick={() => { setStatement(''); statementRef.current?.focus() }}>Clear</button>
+                    <button type="button" onClick={() => updateStatement(statement.replace(/\r\n?/gu, '\n').replace(/[\t ]+\n/gu, '\n').replace(/\n{3,}/gu, '\n\n').trim())}>Tidy paragraph spacing</button>
+                    <button type="button" onClick={() => { updateStatement(''); statementRef.current?.focus() }}>Clear</button>
                   </div>
                 </div>
                 <label className={`${styles.field} ${styles.document}`}>
                   <span className="sr-only">Statement</span>
-                  <textarea ref={statementRef} id="statement" rows={12} placeholder="Paste the statement here. Copying directly from Word or Google Docs is recommended." value={statement} onChange={(event) => setStatement(event.target.value)} aria-describedby="word-count" required />
-                  <small className={styles.wordCount}><span id="word-count">{wordCount} {wordCount === 1 ? 'word' : 'words'}</span><span>{context.wordLimit ? `Word limit: ${context.wordLimit}` : ''}</span></small>
+                  <textarea ref={statementRef} id="statement" rows={12} placeholder="Paste your statement here." value={statement} onChange={(event) => updateStatement(event.target.value)} onPaste={pasteStatement} aria-describedby="word-count" required />
+                  <small className={styles.wordCount}><span id="word-count">{wordCount.toLocaleString()} {wordCount === 1 ? 'word' : 'words'}</span><span>{wordLimit === null ? '' : `${wordLimit.toLocaleString()}-word limit`}</span></small>
                 </label>
               </div>
-              <div className={styles.health}>
-                <div className={styles.healthHead}><div><span>Document check</span><strong>{statement.trim() ? 'Statement added' : 'Waiting for the statement'}</strong></div><em>{statement.trim() ? session ? 'Ready for review' : 'Sign in to continue' : 'Not ready'}</em></div>
-                <div className={styles.checks}>
-                  {['Paragraph structure', 'Header and identity details', 'Draft length'].map((check) => <div key={check}><i aria-hidden="true" /><span>{check}</span><strong>{statement.trim() ? session ? 'Included in review' : 'Pending sign-in' : 'Waiting'}</strong></div>)}
-                </div>
-              </div>
+              <DocumentCheck check={documentCheck} onSeparateLines={spacedStatement !== statement ? separateStatementLines : undefined} />
             </fieldset>
 
             <div className={styles.privacy}>
@@ -318,7 +345,7 @@ function AssessmentScreen({ initialPathway, embedded, cycleActive }: { initialPa
             </div>
             <div ref={confirmationRef} className={styles.submit}>
               <button disabled={pending} className={`${ui.button} ${ui.primary} min-h-[52px] cursor-pointer px-6 tracking-[-.01em] disabled:opacity-60`} id="run-assessment" type="submit">{pending ? 'Reviewing your statement…' : embedded && session ? 'Confirm and run assessment' : 'Run free assessment'}</button>
-              <div><strong>{statement.trim() ? 'Review your information before continuing.' : 'Paste your statement to begin.'}</strong><small>{embedded && session ? 'Confirmation sends this draft and context to OpenAI.' : 'Sign in to continue with your assessment.'}</small></div>
+              <div><strong>{hasStatement ? 'Review your information before continuing.' : 'Paste your statement to begin.'}</strong><small>{embedded && session ? 'Confirmation sends this draft and context to OpenAI.' : 'Sign in to continue with your assessment.'}</small></div>
             </div>
             {error && <p ref={errorRef} className="mt-4 text-sm text-red-700" role="alert">{error}</p>}
           </div>
@@ -333,7 +360,7 @@ function AssessmentScreen({ initialPathway, embedded, cycleActive }: { initialPa
             </div>
           </aside>
         </form>
-      </main>
+      </Content>
       {!embedded && <SiteFooter />}
     </div>
   )

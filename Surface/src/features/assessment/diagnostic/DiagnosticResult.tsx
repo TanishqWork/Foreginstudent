@@ -8,7 +8,7 @@ import type { CategoryFinding, DiagnosticResponse, SentenceFinding } from './typ
 import styles from './DiagnosticResult.module.css'
 import UnlockPrompt from './UnlockPrompt'
 
-type DiagnosticProps = { response: DiagnosticResponse; onStartAnother: () => void; generationSeconds?: number | null; cycleActive?: boolean }
+type DiagnosticProps = { response: DiagnosticResponse; onStartAnother: () => void; generationSeconds?: number | null; cycleActive?: boolean; embedded?: boolean }
 
 const pathwayLabels = { health: 'Health and public health', business: 'Business and management', stem: 'STEM and research', policy: 'Policy and social impact' }
 
@@ -55,7 +55,8 @@ function ScoreCard({ report }: { report: DiagnosticResponse['report'] }) {
   )
 }
 
-function FreeDiagnosticV1({ response, onStartAnother, generationSeconds, cycleActive }: DiagnosticProps) {
+function FreeDiagnosticV1({ response, onStartAnother, generationSeconds, cycleActive, embedded }: DiagnosticProps) {
+  const Heading = embedded ? 'h2' : 'h1'
   const { report, context, diagnostic } = response
   const headingRef = useRef<HTMLHeadingElement>(null)
   const unlockSectionRef = useRef<HTMLElement>(null)
@@ -75,7 +76,13 @@ function FreeDiagnosticV1({ response, onStartAnother, generationSeconds, cycleAc
     <section className={styles.page} aria-labelledby="diagnostic-heading" data-report-version={DIAGNOSTIC_SCHEMA_VERSION}>
       <title>Diagnostic findings | Statement Studio</title>
       <div className={styles.header}>
-        <div><button className={styles.backButton} type="button" onClick={onStartAnother}>← Start another assessment</button><p className={styles.overline}>Free assessment</p><h1 id="diagnostic-heading" ref={headingRef} tabIndex={-1}>Diagnostic findings</h1><p className={styles.context}>{contextText || pathwayLabels[context.pathway]}</p>{generationSeconds !== null && generationSeconds !== undefined && <p className={styles.note} data-generation-seconds={generationSeconds}>Free assessment completed in {generationSeconds.toFixed(1)} seconds.</p>}</div>
+        <div>
+          <button className={styles.backButton} type="button" onClick={onStartAnother}>← Start another assessment</button>
+          {!embedded && <p className={styles.overline}>Free assessment</p>}
+          <Heading className={styles.title} id="diagnostic-heading" ref={headingRef} tabIndex={-1}>Diagnostic findings</Heading>
+          <p className={styles.context}>{contextText || pathwayLabels[context.pathway]}</p>
+          {generationSeconds !== null && generationSeconds !== undefined && <p className={styles.note} data-generation-seconds={generationSeconds}>Free assessment completed in {generationSeconds.toFixed(1)} seconds.</p>}
+        </div>
         <ScoreCard report={report} />
       </div>
 
@@ -127,10 +134,7 @@ function FreeDiagnosticV1({ response, onStartAnother, generationSeconds, cycleAc
 
 /** A contract version selects exactly one report renderer. */
 export default function DiagnosticResult(props: DiagnosticProps) {
-  switch (props.response.schema_version) {
-    case DIAGNOSTIC_SCHEMA_VERSION:
-      return <FreeDiagnosticV1 {...props} />
-    default:
-      return <section className={styles.status} role="alert"><h1 id="diagnostic-heading">Report format unavailable</h1><p>Refresh the page to load the supported report format.</p><button className={styles.backButton} type="button" onClick={props.onStartAnother}>Return to your draft</button></section>
-  }
+  if (props.response.schema_version === DIAGNOSTIC_SCHEMA_VERSION) return <FreeDiagnosticV1 {...props} />
+  const Heading = props.embedded ? 'h2' : 'h1'
+  return <section className={styles.status} role="alert"><Heading id="diagnostic-heading">Report format unavailable</Heading><p>Refresh the page to load the supported report format.</p><button className={styles.backButton} type="button" onClick={props.onStartAnother}>Return to your draft</button></section>
 }

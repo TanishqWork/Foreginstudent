@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import StatementLoader from '../shared/StatementLoader'
 import { formatDateTime } from '../history/format'
-import { Badge, EmptyState, PageHeading } from '../student/ui'
+import { Badge, EmptyState } from '../student/ui'
 import { formatPrice, getHumanReviews, HumanReviewError } from './api'
 import type { HumanReviewDetails, HumanReviewItem, HumanReviewList } from './api'
 import HumanReviewForm from './HumanReviewForm'
@@ -107,14 +107,12 @@ export default function HumanReviewPage() {
   const price = list?.price_cents ?? null
   const latest = list?.items[0]
 
-  return <section className="st-review-page" aria-labelledby="human-review-heading">
+  return <section className="st-review-page">
     <title>Human review | Statement Studio</title>
-    <PageHeading
-      eyebrow="EXPERT REVIEW"
-      title="Human review"
-      description="A detailed strategic, structural, and line-level review of your statement by a person. Your requests, payments, and confirmations stay here."
-      actions={price !== null && <button className="st-btn st-btn-primary" type="button" onClick={() => setForm({})}>New request · {formatPrice(price)}</button>}
-    />
+    <div className="st-page-heading">
+      <p className="st-page-description">A detailed strategic, structural, and line-level review of your statement by a person. Your requests, payments, and confirmations stay here.</p>
+      {price !== null && <div className="st-heading-actions"><button className="st-btn st-btn-primary" type="button" onClick={() => setForm({})}>New request · {formatPrice(price)}</button></div>}
+    </div>
 
     {notice === 'success' && list && (latest?.status === 'awaiting_payment' || !latest
       ? <p className="st-review-notice" role="status">Checking your payment with Stripe… <button className="st-text-link" type="button" onClick={reload}>Check again</button></p>

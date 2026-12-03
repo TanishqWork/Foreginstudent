@@ -156,6 +156,7 @@ export function Preview() {
     </aside>
     <div className="st-main-scroll">
       <div className="st-main-inner">
+        <h1 className="st-workspace-title">History</h1>
         <Suspense fallback={<p>Opening saved work...</p>}><HistoryPage /></Suspense>
       </div>
     </div>

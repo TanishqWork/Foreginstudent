@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import StatementLoader from '../shared/StatementLoader'
-import { Badge, EmptyState, Icon, PageHeading } from '../student/ui'
+import { Badge, EmptyState, Icon } from '../student/ui'
 import { getAssessmentHistory, getCompleteReportHistory } from './api'
 import type { AssessmentHistoryItem, CompleteReportHistoryItem } from './api'
 import { contextLine, formatDateTime, relativeTime, statementTypeLabel } from './format'
@@ -86,9 +86,12 @@ export default function HistoryPage() {
     return () => controller.abort()
   }, [])
 
-  return <section className="st-history-page" aria-labelledby="history-heading">
+  return <section className="st-history-page">
     <title>History | Statement Studio</title>
-    <PageHeading eyebrow="Saved work" title="Your assessment history" description="Return to previous scores, paid report access, and detailed report attempts without losing your place." actions={<button className="st-btn st-btn-primary" type="button" onClick={() => navigate('/dashboard/assessment')}>Run new assessment</button>} />
+    <div className="st-page-heading">
+      <p className="st-page-description">Return to previous scores, paid report access, and detailed report attempts without losing your place.</p>
+      <div className="st-heading-actions"><button className="st-btn st-btn-primary" type="button" onClick={() => navigate('/dashboard/assessment')}>Run new assessment</button></div>
+    </div>
     {loading ? <div className="st-history-loading" role="status"><StatementLoader/>Opening saved work...</div> : error ? <EmptyState title="History is unavailable" description={error}><button className="st-btn st-btn-secondary" type="button" onClick={() => window.location.reload()}>Try again</button></EmptyState> : <>
       {!assessments.length && !reports.length && <EmptyState title="No saved assessments yet" description="Run a free assessment and your scores will appear here with dates, report access, and next steps."><Link className="st-btn st-btn-primary" to="/dashboard/assessment">Start free assessment</Link></EmptyState>}
       {assessments.length > 0 && <section className="st-history-section" aria-labelledby="assessment-history-heading">

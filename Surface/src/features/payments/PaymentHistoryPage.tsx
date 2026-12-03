@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import StatementLoader from '../shared/StatementLoader'
-import { Badge, EmptyState, Icon, PageHeading } from '../student/ui'
+import { Badge, EmptyState, Icon } from '../student/ui'
 import { formatDateTime, relativeTime } from '../history/format'
 import { getPaymentHistory } from './api'
 import type { PaymentHistoryItem } from './api'
@@ -65,9 +65,9 @@ export default function PaymentHistoryPage({ cycle }: { cycle: ReturnType<typeof
     return () => controller.abort()
   }, [cycle.access?.paid_at, cycle.access?.status])
 
-  return <section className="st-payment-page" aria-labelledby="payment-history-heading">
+  return <section className="st-payment-page">
     <title>Payment history | Statement Studio</title>
-    <PageHeading eyebrow="Billing" title="Payment history" description="Manage your cycle pass and review your payments." />
+    <div className="st-page-heading"><p className="st-page-description">Manage your cycle pass and review your payments.</p></div>
     <CycleAccessPanel cycle={cycle}/>
     {loading ? <div className="st-history-loading" role="status"><StatementLoader/>Opening payment history...</div> : error ? (
       <EmptyState title="Payment history is unavailable" description={error}><button className="st-btn st-btn-secondary" type="button" onClick={() => window.location.reload()}>Try again</button></EmptyState>

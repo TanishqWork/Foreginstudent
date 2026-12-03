@@ -53,12 +53,12 @@ function MockCheckout({ busy, error, onDismiss, onConfirm }: { busy: boolean; er
 }
 
 function EmptyReport({ message }: { message: string }) {
-  return <section className={styles.page} aria-labelledby="complete-report-heading"><title>Complete report | Statement Studio</title><p className={styles.eyebrow}>Complete assessment</p><h1 id="complete-report-heading">Start with your free assessment.</h1><p className={styles.intro}>{message}</p><Link className={styles.primaryButton} to="/dashboard/assessment">Run a free assessment</Link></section>
+  return <section className={styles.page} aria-labelledby="complete-report-heading"><title>Complete report | Statement Studio</title><h2 id="complete-report-heading">Start with your free assessment.</h2><p className={styles.intro}>{message}</p><Link className={styles.primaryButton} to="/dashboard/assessment">Run a free assessment</Link></section>
 }
 
 function CompleteReportFlow({ assessmentId, userId, returnPath, attemptId }: { assessmentId: string; userId: string; returnPath: string; attemptId?: string }) {
   const navigate = useNavigate()
-  const headingRef = useRef<HTMLHeadingElement>(null)
+  const reportRef = useRef<HTMLElement>(null)
   const operationRef = useRef<AbortController | null>(null)
   const justStartedRef = useRef(false)
   const [reportState, setReportState] = useState<CompleteReportState | null>(null)
@@ -138,7 +138,7 @@ function CompleteReportFlow({ assessmentId, userId, returnPath, attemptId }: { a
   useEffect(() => {
     if (generating || serverStatus === 'ready') {
       window.scrollTo({ top: 0, behavior: 'instant' })
-      headingRef.current?.focus({ preventScroll: true })
+      reportRef.current?.focus({ preventScroll: true })
     }
   }, [generating, serverStatus])
 
@@ -241,11 +241,11 @@ function CompleteReportFlow({ assessmentId, userId, returnPath, attemptId }: { a
   const displayedError = error || checkoutNotice
 
   if (generating) return (
-    <section className={`${styles.page} ${styles.generatingPage}`} aria-labelledby="complete-report-heading">
+    <section className={`${styles.page} ${styles.generatingPage}`} aria-labelledby="complete-report-heading" ref={reportRef} tabIndex={-1}>
       <title>Preparing your report | Statement Studio</title>
       <Link className={styles.backLink} to="/dashboard/assessment">← Free assessment</Link>
       <div className={styles.generationFocus}>
-        <h1 id="complete-report-heading" className={styles.generationHeading} ref={headingRef} tabIndex={-1}>Preparing your complete report</h1>
+        <h2 id="complete-report-heading" className={styles.generationHeading}>Preparing your complete report</h2>
         <p className={styles.generationContext}>{[context?.degree, context?.target_institution].filter(Boolean).join(' · ')}</p>
         <JourneyLoader elapsedSeconds={elapsed} />
         {displayedError && <p className={styles.error} role="alert">{displayedError}</p>}
@@ -254,11 +254,9 @@ function CompleteReportFlow({ assessmentId, userId, returnPath, attemptId }: { a
   )
 
   return (
-    <section className={styles.page} aria-labelledby="complete-report-heading" aria-busy={loading || generating}>
+    <section className={styles.page} aria-label="Report overview" aria-busy={loading || generating} ref={reportRef} tabIndex={-1}>
       <title>Complete report | Statement Studio</title>
       <Link className={styles.backLink} to="/dashboard/assessment">← Free assessment</Link>
-      <p className={styles.eyebrow}>Complete assessment</p>
-      <h1 id="complete-report-heading" ref={headingRef} tabIndex={-1}>Your complete report.</h1>
       <p className={styles.intro}>A closer review of the statement from your free assessment.</p>
       {loading ? <div className={styles.loading} role="status"><StatementLoader/>Opening your assessment…</div> : !reportState ? (
         <div className={styles.panel}>
@@ -282,7 +280,7 @@ function CompleteReportFlow({ assessmentId, userId, returnPath, attemptId }: { a
         ) : reportState.status === 'ready' && reportState.report !== null ? (
           <section className={styles.structuredReport} aria-labelledby="complete-report-response-heading">
             <div className={styles.reportToolbar}>
-              <div><span className={styles.label}>Complete report</span><h2 id="complete-report-response-heading">Detailed assessment</h2>
+              <div><h2 id="complete-report-response-heading">Detailed assessment</h2>
                 <div className={styles.generationTimings}>
                   {expiresAt ? <p>Unlimited complete reports until {formatDateTime(expiresAt, true)}.</p> : reportState.max_successful_runs !== null && <p>{remainingRuns} of {reportState.max_successful_runs} paid generations remaining</p>}
                   {reportState.free_generation_seconds !== null && <p>Free assessment: {reportState.free_generation_seconds.toFixed(1)} seconds</p>}
@@ -332,7 +330,7 @@ export default function CompleteReportPage() {
   if (assessmentId) returnParams.set('assessment', assessmentId)
   const returnPath = `${location.pathname}${returnParams.size ? `?${returnParams.toString()}` : ''}`
   if (loading) return <div className={styles.loading} role="status"><StatementLoader/>Opening your account…</div>
-  if (!userId) return <section className={styles.page}><h1>Sign in to open your report.</h1><Link className={styles.primaryButton} to={`/account?next=${encodeURIComponent(returnPath)}`}>Sign in</Link></section>
+  if (!userId) return <section className={styles.page}><h2>Sign in to open your report.</h2><Link className={styles.primaryButton} to={`/account?next=${encodeURIComponent(returnPath)}`}>Sign in</Link></section>
   if (!assessmentId) return <EmptyReport message="Run a free assessment first, then open its complete report from the results page." />
   return <CompleteReportFlow key={`${userId}:${assessmentId}:${attemptId ?? ''}`} assessmentId={assessmentId} userId={userId} returnPath={returnPath} attemptId={attemptId} />
 }
