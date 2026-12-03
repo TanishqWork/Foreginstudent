@@ -23,10 +23,11 @@ export const assessmentPathways: AssessmentPathway[] = [
     "id": "health",
     "index": "A",
     "title": "Public health and health sciences",
-    "description": "MPH, DrPH, MHA, nursing, biomedical sciences",
+    "description": "PHD ,MPH, DrPH, MHA, nursing, biomedical sciences",
     "fieldLabel": "Public health or health science field",
     "fieldPlaceholder": "Epidemiology",
     "degrees": [
+      "PHD",
       "MPH",
       "DrPH",
       "PhD",
@@ -114,7 +115,7 @@ export const assessmentPathways: AssessmentPathway[] = [
     "id": "stem",
     "index": "C",
     "title": "STEM and research",
-    "description": "Engineering, data science, computer science, research MS and PhD",
+    "description": "PHD, Engineering, data science, computer science, research MS and PhD",
     "fieldLabel": "Technical or research field",
     "fieldPlaceholder": "Data science",
     "degrees": [
