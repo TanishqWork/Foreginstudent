@@ -20,10 +20,10 @@ export default function HeroSection() {
 
         <div className="pointer-events-none relative z-10 px-5 pt-[clamp(40px,7vh,84px)] text-center max-[720px]:pt-9">
           <h1 id="hero-heading" className="mx-auto max-w-[13em] font-display text-[clamp(2.3rem,4.4vw,4.4rem)] font-normal leading-[1] tracking-[-.045em] text-balance text-navy">
-            Every draft has a paragraph that’s <em className="text-accent">actually you.</em>
+            Find the sentence that makes an admissions reader <em className="text-accent">hesitate.</em>
           </h1>
           <p className="mx-auto mt-[18px] max-w-[620px] text-[clamp(.98rem,1.15vw,1.1rem)] leading-[1.6] text-[#454957]">
-            Statement Studio reads your draft against the school’s exact prompt, lifts the lines that make your case, and marks the questions you haven’t answered yet.
+            Paste your draft and the exact program prompt. Statement Studio marks the evidence that holds, the gaps a reader will notice, and the first revision to make.
           </p>
         </div>
 
