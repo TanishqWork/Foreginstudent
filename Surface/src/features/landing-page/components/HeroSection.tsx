@@ -19,7 +19,7 @@ export default function HeroSection() {
         <div className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-[52%] bg-[radial-gradient(ellipse_58%_85%_at_50%_0%,rgba(246,245,241,.96)_45%,rgba(246,245,241,0)_100%)] max-[720px]:h-[52%]" aria-hidden="true" />
 
         <div className="pointer-events-none relative z-10 px-5 pt-[clamp(40px,7vh,84px)] text-center max-[720px]:pt-9">
-          <h1 id="hero-heading" className="mx-auto max-w-[13em] font-display text-[clamp(2.7rem,6vw,6rem)] font-normal leading-[.95] tracking-[-.045em] text-balance text-navy">
+          <h1 id="hero-heading" className="mx-auto max-w-[13em] font-display text-[clamp(2.3rem,4.4vw,4.4rem)] font-normal leading-[1] tracking-[-.045em] text-balance text-navy">
             Every draft has a paragraph that’s <em className="text-accent">actually you.</em>
           </h1>
           <p className="mx-auto mt-[18px] max-w-[620px] text-[clamp(.98rem,1.15vw,1.1rem)] leading-[1.6] text-[#454957]">

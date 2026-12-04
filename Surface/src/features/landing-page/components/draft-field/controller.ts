@@ -42,9 +42,9 @@ export function startDraftField(root: HTMLElement, css: Classes, reduced: boolea
 
   /* ---------- fit the grid to the space ---------- */
   const fit = () => {
-    scale = Math.max(.46, Math.min(1.4, root.clientWidth / 860, root.clientHeight / 600))
+    scale = Math.max(.44, Math.min(1.08, root.clientWidth / 980, root.clientHeight / 700))
     wrap.style.setProperty('--s', scale.toFixed(3))
-    figureScale = Math.min(scale, 1.05)
+    figureScale = Math.min(scale, .95)
     student.style.setProperty('--k', figureScale.toFixed(3))
   }
   const resize = new ResizeObserver(fit)
