@@ -33,6 +33,7 @@ export function startDraftField(root: HTMLElement, css: Classes, reduced: boolea
   let disposed = false
   let found = false
   let scale = 1
+  let figureScale = 1
   const timers = new Set<number>()
   const wait = (ms: number) => new Promise<void>((resolve) => {
     const id = window.setTimeout(() => { timers.delete(id); resolve() }, ms)
@@ -41,9 +42,10 @@ export function startDraftField(root: HTMLElement, css: Classes, reduced: boolea
 
   /* ---------- fit the grid to the space ---------- */
   const fit = () => {
-    scale = Math.max(.42, Math.min(1, root.clientWidth / 1000, root.clientHeight / 600))
+    scale = Math.max(.46, Math.min(1.4, root.clientWidth / 860, root.clientHeight / 600))
     wrap.style.setProperty('--s', scale.toFixed(3))
-    student.style.setProperty('--k', scale.toFixed(3))
+    figureScale = Math.min(scale, 1.05)
+    student.style.setProperty('--k', figureScale.toFixed(3))
   }
   const resize = new ResizeObserver(fit)
   resize.observe(root)
@@ -154,7 +156,7 @@ export function startDraftField(root: HTMLElement, css: Classes, reduced: boolea
         const t = ease(progress)
         if (Math.abs(target.x - hopping.from.x) > 2) facing = target.x < hopping.from.x ? -1 : 1
         position = { x: hopping.from.x + (target.x - hopping.from.x) * t, y: hopping.from.y + (target.y - hopping.from.y) * t }
-        lift = Math.sin(Math.PI * progress) * 70 * scale
+        lift = Math.sin(Math.PI * progress) * 70 * figureScale
         if (progress >= 1) { hopping = null; landedAt = now }
       } else {
         position = target
@@ -166,7 +168,7 @@ export function startDraftField(root: HTMLElement, css: Classes, reduced: boolea
       else if (sinceLanding < 280) sy = 1 - Math.sin(Math.PI * sinceLanding / 280) * .14
       const sx = 1 + (1 - sy) * .8
       student.style.transform = `translate(${position.x.toFixed(1)}px, ${position.y.toFixed(1)}px)`
-      hop.style.transform = `translateY(${(-lift).toFixed(1)}px) scale(${(sx * facing * scale).toFixed(3)}, ${(sy * scale).toFixed(3)})`
+      hop.style.transform = `translateY(${(-lift).toFixed(1)}px) scale(${(sx * facing * figureScale).toFixed(3)}, ${(sy * figureScale).toFixed(3)})`
 
       // look toward the cursor
       const look = pointer ? Math.max(-12, Math.min(12, (pointer.x - position.x) / 30)) * facing : 0

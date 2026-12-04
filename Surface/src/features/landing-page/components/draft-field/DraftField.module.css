@@ -6,10 +6,9 @@
 }
 
 .field {
-  position: relative;
-  flex: 1;
-  min-height: 470px;
-  margin-top: 24px;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   touch-action: pan-y;
 }
 
@@ -18,9 +17,9 @@
   content: '';
   position: absolute;
   left: 50%;
-  top: 58%;
-  width: min(900px, 90%);
-  height: 220px;
+  top: 78%;
+  width: min(1200px, 96%);
+  height: 320px;
   transform: translate(-50%, -50%);
   background: radial-gradient(ellipse at center, rgba(62, 63, 197, .16), transparent 68%);
   pointer-events: none;
@@ -29,7 +28,7 @@
 .wrap {
   position: absolute;
   left: 50%;
-  top: 57%;
+  top: 75%;
   transform: translate(-50%, -50%) scale(var(--s, 1));
 }
 
@@ -231,8 +230,8 @@
   position: absolute;
   max-width: calc(100% - 32px);
   left: clamp(16px, 4vw, 48px);
-  top: 56px;
-  z-index: 4;
+  bottom: clamp(104px, 14vh, 130px);
+  z-index: 6;
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -300,8 +299,8 @@
 .tip[data-kind='generic'] b { color: #565a68; }
 
 @media (max-width: 760px) {
-  .field { min-height: 430px; }
-  .status { top: 18px; font-size: .72rem; }
+  .wrap { top: 68%; }
+  .status { display: none; }
   .callout { max-width: 170px; font-size: .7rem; }
 }
 
